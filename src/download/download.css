@@ -85,6 +85,36 @@
   line-height: 0.95;
 }
 
+/* The platform's own mark, in a bone drop beside its name */
+.dl-mark-icon {
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  padding: 0.14em;
+  border-radius: 50%;
+  background: var(--bone);
+  color: var(--blue);
+  box-sizing: content-box;
+}
+
+.dl-row[data-mine] .dl-mark-icon {
+  background: var(--saff);
+  color: var(--ink);
+}
+
+.dl-btn-icon {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+/* The button that gets the app from a store is taller and reads like one */
+.dl .dl-store {
+  height: 56px;
+  padding: 0 26px;
+  font-size: 17px;
+}
+
 /* The visitor's own device wears the saffron drop */
 .dl-row[data-mine] .dl-name {
   color: var(--saff);

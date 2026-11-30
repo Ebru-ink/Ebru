@@ -6,6 +6,7 @@ import { reducedMotion } from '../ink/quality.ts';
 import { gsap, revealCopy, revealTitle } from '../site/motion.ts';
 import { Devices } from '../site/sections/Platforms.tsx';
 import { LinkButton } from '../site/ui/Button.tsx';
+import { Icon, PLATFORM_MARK, STORE_MARK } from './icons.tsx';
 import { detect, LINKS_BY_PLATFORM, ORDER, type Platform } from './platforms.ts';
 
 type Lang = 'en' | 'ar';
@@ -117,6 +118,7 @@ export function Download() {
     return (
       <li key={p} className="dl-row" data-mine={p === mine || undefined} data-soon={!href || undefined}>
         <h2 className="display dl-name">
+          <Icon mark={PLATFORM_MARK[p]} className="dl-mark-icon" />
           {w.names[p]}
           {p === mine && <span className="dl-mine">{w.mine}</span>}
         </h2>
@@ -124,11 +126,11 @@ export function Download() {
           {!href && <span className="dl-soon">{w.soon}</span>}
           <p>{href ? w.ready[p] : w.waiting[p]}</p>
           {href ? (
-            <LinkButton href={href} tone={p === mine ? 'solid' : 'line'} rel={p === 'web' ? undefined : 'noopener'}>
+            <LinkButton href={href} tone={p === mine ? 'solid' : 'line'} rel={p === 'web' ? undefined : 'noopener'} icon={<Icon mark={STORE_MARK[p]} className="btn-icon dl-btn-icon" />} className="dl-store">
               {w.go[p]}
             </LinkButton>
           ) : (
-            <LinkButton href={LINKS.app} tone={p === mine ? 'solid' : 'line'}>
+            <LinkButton href={LINKS.app} tone={p === mine ? 'solid' : 'line'} icon={<Icon mark="globe" className="btn-icon dl-btn-icon" />}>
               {w.browser}
             </LinkButton>
           )}
