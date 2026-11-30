@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import '../brand/fonts.ts';
 import './site.css';
 import { Site } from './Site.tsx';
+import { startMonitoring } from '../monitor.ts';
 
 // Headlines are measured and split into letters, so the display face has to be there first.
 const faces = Promise.all([
@@ -13,3 +14,5 @@ const patience = new Promise((done) => setTimeout(done, 1500));
 void Promise.race([faces, patience])
   .catch(() => undefined)
   .then(() => createRoot(document.getElementById('root')!).render(<Site />));
+
+startMonitoring('site');

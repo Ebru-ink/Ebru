@@ -102,6 +102,24 @@
   opacity: 0.3;
 }
 
+.sponsor-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(36px, 7vw, 104px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each logo sits in a box of the same height, so the two stand level. */
+.sponsor-item {
+  display: grid;
+  height: clamp(44px, 4.6vw, 62px);
+  place-items: center;
+}
+
 /* The same image twice: the icon in its colours, the lettering turned light for the dark footer. */
 .sponsor-logo {
   position: relative;
@@ -109,6 +127,11 @@
   width: clamp(190px, 20vw, 270px);
   aspect-ratio: 640 / 146;
   border-radius: 6px;
+}
+
+.sponsor-logo-sentry {
+  width: clamp(160px, 16vw, 216px);
+  aspect-ratio: 200 / 44;
 }
 
 /* The hover moves the images, not the link: GSAP brings the link in, and the two must not fight over it. */

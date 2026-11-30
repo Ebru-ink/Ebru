@@ -14,17 +14,27 @@ import { LINKS } from '../../links.ts';
 const EDGE = ['#ffb43a', '#f4ece0', '#ff9ec2', '#08080d'];
 
 /**
- * Our sponsor, credited once, centred under the wordmark: the name and the logo, nothing more. The logo's dark
- * lettering is drawn light here (the icon keeps its colours), as BrowserStack's own logo for dark backgrounds does.
+ * Our sponsors, credited once, centred under the wordmark: the names and the logos, nothing more. BrowserStack's dark
+ * lettering is drawn light here (the icon keeps its colours), as its own logo for dark backgrounds does; Sentry's is its
+ * light wordmark.
  */
-function Sponsor() {
+function Sponsors() {
   return (
-    <aside className="sponsor" aria-label="Sponsor">
-      <p className="sponsor-by">Testing is sponsored by</p>
-      <a className="sponsor-logo" href="https://www.browserstack.com" target="_blank" rel="sponsored noopener noreferrer" aria-label="BrowserStack">
-        <img className="sponsor-icon" src="./ebru/sponsor-browserstack.webp" alt="" width="640" height="146" loading="lazy" decoding="async" />
-        <img className="sponsor-name" src="./ebru/sponsor-browserstack.webp" alt="" width="640" height="146" loading="lazy" decoding="async" />
-      </a>
+    <aside className="sponsor" aria-label="Sponsors">
+      <p className="sponsor-by">Sponsored by</p>
+      <ul className="sponsor-list">
+        <li className="sponsor-item">
+          <a className="sponsor-logo" href="https://www.browserstack.com" target="_blank" rel="sponsored noopener noreferrer" aria-label="BrowserStack">
+            <img className="sponsor-icon" src="./ebru/sponsor-browserstack.webp" alt="" width="640" height="146" loading="lazy" decoding="async" />
+            <img className="sponsor-name" src="./ebru/sponsor-browserstack.webp" alt="" width="640" height="146" loading="lazy" decoding="async" />
+          </a>
+        </li>
+        <li className="sponsor-item">
+          <a className="sponsor-logo sponsor-logo-sentry" href="https://sentry.io" target="_blank" rel="sponsored noopener noreferrer" aria-label="Sentry">
+            <img src="./ebru/sponsor-sentry.svg" alt="" width="200" height="44" loading="lazy" decoding="async" />
+          </a>
+        </li>
+      </ul>
     </aside>
   );
 }
@@ -49,7 +59,7 @@ export function Footer() {
       revealTitle(q('.footer-title')[0], q('.footer-top')[0], 'top 70%');
       revealCopy(q('.footer-row'), q('.footer-top')[0], 'top 66%', 0.3);
       gsap.fromTo(q('.footer-word'), { yPercent: 26, scale: 0.94 }, { yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: q('.footer-word'), start: 'top bottom', end: 'bottom bottom', scrub: 0.5 } });
-      gsap.from(q('.sponsor > *'), { y: 16, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out', scrollTrigger: { trigger: q('.sponsor')[0], start: 'top 92%', once: true } });
+      gsap.from(q('.sponsor-by, .sponsor-item'), { y: 16, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out', scrollTrigger: { trigger: q('.sponsor')[0], start: 'top 92%', once: true } });
     },
     { scope: root },
   );
@@ -73,7 +83,7 @@ export function Footer() {
         <canvas ref={canvas} style={{ maskImage: mask, WebkitMaskImage: mask }} aria-hidden="true" />
         <span className="sr-only">ebru</span>
       </div>
-      <Sponsor />
+      <Sponsors />
       <div className="footer-end">
         <p>
           ebru is an AI-powered, multi-platform board for teamwork and workload evaluation. Built for the Technical English midterm, Foundation Year Engineering, NOVA University Lisbon and The Knowledge Hub.
