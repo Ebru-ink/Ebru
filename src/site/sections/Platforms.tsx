@@ -45,7 +45,7 @@ function Laptop({ papers }: { papers: Record<string, string> }) {
             <canvas data-window />
           </div>
           <h4>
-            {WEEK.worst?.member.first} has too much on {WEEK.worst?.weekday}.
+            {WEEK.worst?.member.first} will have too much on {WEEK.worst?.weekday}.
           </h4>
           <p className="ui-balance">
             <b>{WEEK.balance}</b>

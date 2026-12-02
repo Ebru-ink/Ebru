@@ -174,11 +174,11 @@ export function Guard() {
     stage === 0
       ? 'The week as it stands today.'
       : stage === 1
-        ? `${weekdayName(worst.peak.day)}. ${worst.member.first} has too much.`
+        ? `${weekdayName(worst.peak.day)}. ${worst.member.first} will have too much.`
         : stage === 2
           ? 'One move takes most of the pressure off.'
           : day > STORM
-            ? 'The rest of the project. Nobody has too much.'
+            ? 'The rest of the project. Nobody will have too much.'
             : 'Two moves. That is all it takes.';
 
   return (
