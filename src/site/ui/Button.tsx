@@ -64,6 +64,13 @@ export function Button({ tone = 'solid', icon, children, className = '', type = 
   );
 }
 
+/** A down arrow into a tray: getting the app. */
+export const GetIcon = () => (
+  <svg className="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 1.5v7.5M3.8 6 7 9.2 10.2 6M1.5 10.5v1.2c0 .5.4.8.8.8h9.4c.5 0 .8-.3.8-.8v-1.2" />
+  </svg>
+);
+
 export const PlayIcon = () => (
   <svg className="btn-icon" width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true">
     <path d="M1 1.2v9.6c0 .6.7 1 1.2.7l7.8-4.8c.5-.3.5-1 0-1.4L2.2.5C1.7.2 1 .6 1 1.2z" />

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Flower, Wordmark } from '../../brand/Mark.tsx';
 import { reducedMotion } from '../../ink/quality.ts';
 import { gsap, holdScroll, ScrollTrigger, scrollTo } from '../motion.ts';
-import { LinkButton } from './Button.tsx';
+import { GetIcon, LinkButton } from './Button.tsx';
 import { onSound, plop, setSound, soundOn } from './sound.ts';
 import './nav.css';
 import { LINKS as SITES } from '../../links.ts';
@@ -115,6 +115,9 @@ export function Nav({ show }: { show: boolean }) {
             ))}
           </button>
           <span data-in className="nav-cta">
+            <LinkButton href={`${SITES.site}download`} tone="line" icon={<GetIcon />}>
+              Get the app
+            </LinkButton>
             <LinkButton href={SITES.app}>Open the board</LinkButton>
           </span>
           <button className="nav-menu" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} data-in>
@@ -133,7 +136,12 @@ export function Nav({ show }: { show: boolean }) {
             </li>
           ))}
         </ul>
-        <LinkButton href={SITES.app}>Open the board</LinkButton>
+        <div className="menu-act">
+          <LinkButton href={SITES.app}>Open the board</LinkButton>
+          <LinkButton href={`${SITES.site}download`} tone="line" icon={<GetIcon />}>
+            Get the app
+          </LinkButton>
+        </div>
       </div>
     </>
   );

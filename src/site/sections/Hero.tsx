@@ -5,7 +5,7 @@ import { HEX } from '../../brand/palette.ts';
 import { reducedMotion } from '../../ink/quality.ts';
 import { useInk } from '../../ink/useInk.ts';
 import { gsap, holdScroll, ScrollTrigger, SplitText } from '../motion.ts';
-import { LinkButton, PlayIcon } from '../ui/Button.tsx';
+import { GetIcon, LinkButton, PlayIcon } from '../ui/Button.tsx';
 import { ArmPeek } from '../ui/ArmPeek.tsx';
 import { plop } from '../ui/sound.ts';
 import { HeroScene } from './heroScene.ts';
@@ -156,12 +156,15 @@ export function Hero({ onPour }: { onPour: () => void }) {
           <div className="hero-fade">
             <div className="hero-row">
               <LinkButton href={LINKS.app}>Open the board</LinkButton>
+              <LinkButton href={`${LINKS.site}download`} tone="line" icon={<GetIcon />}>
+                Get the app
+              </LinkButton>
               <LinkButton href={LINKS.kalem} tone="line" icon={<PlayIcon />}>
                 Watch Kalem present
               </LinkButton>
             </div>
             <p className="hero-access">
-              ebru opens by invitation for now. <a href={`${LINKS.site}request-access`}>Ask to try it</a> · <a href={`${LINKS.site}download`}>Get the app</a>
+              ebru opens by invitation for now. <a href={`${LINKS.site}request-access`}>Ask to try it</a>
             </p>
           </div>
         </div>
