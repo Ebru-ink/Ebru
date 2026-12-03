@@ -131,8 +131,40 @@ footer {
   border-radius: 13px;
 }
 
+/* while a button waits for the server it keeps its size and turns into a spinner */
+.btn[aria-busy='true'] {
+  cursor: progress;
+}
+
+.btn[aria-busy='true'] .btn-label {
+  visibility: hidden;
+}
+
+.btn[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  border: 2.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.8s linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-drop {
     transition: none;
+  }
+
+  .btn[aria-busy='true']::after {
+    animation-duration: 2.4s;
   }
 }

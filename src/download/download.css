@@ -50,7 +50,7 @@
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--saff);
+  color: rgb(244 236 224 / 72%);
 }
 
 /* Every platform a line, as in the website's list of systems, with how to get it beside it */
@@ -98,8 +98,8 @@
 }
 
 .dl-row[data-mine] .dl-mark-icon {
-  background: var(--saff);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--bone);
 }
 
 .dl-btn-icon {
@@ -115,10 +115,7 @@
   font-size: 17px;
 }
 
-/* The visitor's own device wears the saffron drop */
-.dl-row[data-mine] .dl-name {
-  color: var(--saff);
-}
+/* the visitor's own device is marked by the pill beside its name */
 
 .dl-mine {
   display: inline-flex;
@@ -126,7 +123,7 @@
   gap: 9px;
   padding: 8px 16px 9px;
   border-radius: 999px;
-  background: var(--saff);
+  background: var(--bone);
   color: var(--ink);
   font-family: var(--text);
   font-size: 15px;
@@ -190,7 +187,6 @@
   color: var(--bone);
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: var(--saff);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }

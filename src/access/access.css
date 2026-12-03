@@ -1,9 +1,11 @@
-/* Asking to try ebru: the website's ink, one column of words and one form, nothing else. */
+/* asking to try ebru: the words and what happens next on one side, the form in a card on the other */
 
 .ac {
   min-height: 100svh;
-  padding: 0 clamp(16px, 5vw, 72px) 64px;
-  background: var(--ink);
+  padding: 0 clamp(16px, 5vw, 72px) 72px;
+  background:
+    radial-gradient(60vw 50vh at 85% 0%, rgb(42 61 240 / 14%), transparent 70%),
+    var(--ink);
   color: var(--bone);
 }
 
@@ -11,13 +13,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  max-width: 1160px;
   height: 92px;
+  margin: 0 auto;
 }
 
 .ac-mark {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
 }
 
 .ac-mark svg {
@@ -26,12 +30,13 @@
 }
 
 .ac-lang {
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: 12px;
   font-size: 15px;
   font-weight: 600;
-  color: rgb(244 236 224 / 72%);
-  box-shadow: inset 0 0 0 1.5px rgb(244 236 224 / 18%);
+  color: var(--bone-2);
+  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 
 .ac-lang:hover {
@@ -40,26 +45,54 @@
 
 .ac-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 480px);
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 500px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'words form'
+    'next form';
   align-items: start;
-  gap: clamp(32px, 6vw, 96px);
+  gap: 0 clamp(32px, 6vw, 96px);
   max-width: 1160px;
   margin: clamp(16px, 5vh, 56px) auto 0;
 }
 
 .ac-eyebrow {
-  margin-bottom: 14px;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--saff);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--bone-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.ac-eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.ac-words {
+  grid-area: words;
+}
+
+.ac-next {
+  grid-area: next;
+}
+
+.ac-form {
+  grid-area: form;
 }
 
 .ac-words h1 {
   max-width: 11em;
-  font: 700 clamp(40px, 5.4vw, 84px) / 0.98 var(--display);
-  letter-spacing: -0.03em;
+  font: 600 clamp(38px, 4.8vw, 72px) / 1 var(--display);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -69,27 +102,118 @@
 
 .ac-lead {
   max-width: 32em;
-  margin-top: 22px;
+  margin-top: 20px;
   font-size: clamp(16.5px, 1.3vw, 19px);
   line-height: 1.55;
-  color: rgb(244 236 224 / 78%);
+  color: var(--bone-2);
 }
 
-.ac-words .ac-button {
+.ac-again {
   margin-top: 28px;
+}
+
+.ac-steps-title {
+  margin-top: clamp(32px, 6vh, 56px);
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--bone-3);
+}
+
+.ac-steps {
+  display: grid;
+  gap: 0;
+  max-width: 30em;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ac-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: start;
+  gap: 14px;
+  padding-bottom: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* the thread between the numbers */
+.ac-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 15.25px;
+  top: 32px;
+  bottom: 2px;
+  width: 1.5px;
+  background: var(--line);
+}
+
+.ac-steps li span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -4px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.ac-mate {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  max-width: 30em;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--bone-2);
+}
+
+.ac-mate svg {
+  margin-top: 1px;
+  color: var(--bone);
+}
+
+.ac-mate b {
+  color: var(--bone);
+  font-weight: 650;
 }
 
 .ac-form {
   display: grid;
-  gap: 18px;
-  padding: clamp(20px, 2.6vw, 30px);
-  border-radius: 22px;
-  background: #111118;
-  box-shadow: inset 0 0 0 1px rgb(244 236 224 / 10%);
+  gap: 20px;
+  padding: clamp(22px, 2.8vw, 32px);
+  border-radius: 24px;
+  background: var(--ink-2);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 30px 80px -40px rgb(0 0 0 / 80%);
+}
+
+.ac-form-title {
+  font: 600 20px / 1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.ac-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
 .ac-field {
   display: grid;
+  align-content: start;
   gap: 7px;
   margin: 0;
   padding: 0;
@@ -100,27 +224,35 @@
 .ac-field > span,
 .ac-field legend {
   padding: 0;
+  margin-bottom: 7px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
+}
+
+.ac-field > span {
+  margin-bottom: 0;
 }
 
 .ac-field em {
   font-style: normal;
   font-weight: 500;
-  color: rgb(244 236 224 / 48%);
+  color: var(--bone-3);
 }
 
 .ac-field input,
 .ac-field textarea {
   width: 100%;
   min-height: 48px;
-  padding: 10px 14px;
-  border: 1.5px solid rgb(244 236 224 / 18%);
+  padding: 11px 14px;
+  border: 1px solid rgb(244 236 224 / 16%);
   border-radius: 12px;
-  background: #17171f;
+  background: var(--ink);
   color: var(--bone);
   font: inherit;
   font-size: 16px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .ac-field textarea {
@@ -128,48 +260,67 @@
   line-height: 1.5;
 }
 
-.ac-field input:focus,
-.ac-field textarea:focus {
+.ac-field input:hover,
+.ac-field textarea:hover {
+  border-color: rgb(244 236 224 / 28%);
+}
+
+.ac-field input:focus-visible,
+.ac-field textarea:focus-visible {
   outline: none;
-  border-color: var(--saff);
+  border-color: var(--bone);
+  box-shadow: 0 0 0 3px rgb(244 236 224 / 14%);
 }
 
 .ac-field input[aria-invalid='true'] {
-  border-color: #ff7a5c;
+  border-color: var(--verm);
 }
 
 .ac-field small {
   font-size: 13px;
   line-height: 1.45;
-  color: rgb(244 236 224 / 48%);
+  color: var(--bone-3);
 }
 
 .ac-field .ac-problem {
-  color: #ff7a5c;
+  color: #ff8a70;
 }
 
 .ac-sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(244 236 224 / 16%);
 }
 
 .ac-sizes button {
-  min-width: 46px;
   min-height: 40px;
-  border-radius: 999px;
+  border-radius: 9px;
   font-weight: 600;
-  color: rgb(244 236 224 / 72%);
-  box-shadow: inset 0 0 0 1.5px rgb(244 236 224 / 18%);
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-2);
+}
+
+.ac-sizes button:hover {
+  color: var(--bone);
 }
 
 .ac-sizes button[aria-checked='true'] {
   background: var(--bone);
   color: var(--ink);
-  box-shadow: none;
 }
 
-/* Hidden from people; a script that fills it in is told what a person would be told, and nothing is kept. */
+.ac-sizes button:focus-visible,
+.ac-lang:focus-visible,
+.ac-fine a:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+
+/* hidden from people; a script that fills it in is told what a person would be told, and nothing is kept */
 .ac-trap {
   position: absolute;
   width: 1px;
@@ -179,87 +330,61 @@
 }
 
 .ac-note {
-  padding: 10px 14px;
+  padding: 12px 14px;
   border-radius: 12px;
-  background: #17171f;
-  box-shadow: inset 3px 0 0 #ff7a5c;
+  background: rgb(255 90 60 / 10%);
+  box-shadow: inset 0 0 0 1px rgb(255 90 60 / 40%);
   font-size: 14.5px;
   line-height: 1.45;
 }
 
-[dir='rtl'] .ac-note {
-  box-shadow: inset -3px 0 0 #ff7a5c;
-}
-
-.ac-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: 0 24px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--bone);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 650;
-}
-
-.ac-button:hover:not(:disabled) {
-  background: #fff8ee;
-}
-
-.ac-button[aria-busy='true'] span {
-  opacity: 0.55;
-}
-
-.ac-button[aria-busy='true']::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--ink) 40%, var(--ink) 60%, transparent) no-repeat;
-  background-size: 50% 100%;
-  animation: ac-busy 1.1s linear infinite;
-}
-
-@keyframes ac-busy {
-  from {
-    background-position: -50% 0;
-  }
-
-  to {
-    background-position: 150% 0;
-  }
+.ac-send {
+  width: 100%;
+  height: 52px;
 }
 
 .ac-fine {
   font-size: 13px;
-  line-height: 1.5;
-  color: rgb(244 236 224 / 48%);
+  line-height: 1.55;
+  color: var(--bone-3);
 }
 
-.ac-sample {
-  justify-self: start;
-  font-size: 14.5px;
-  font-weight: 600;
+.ac-fine a {
+  color: var(--bone-2);
   text-decoration: underline;
-  text-decoration-color: var(--saff);
   text-underline-offset: 3px;
 }
 
-@media (max-width: 860px) {
+.ac-fine a:hover {
+  color: var(--bone);
+}
+
+@media (max-width: 900px) {
   .ac-body {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'words'
+      'form'
+      'next';
+    row-gap: 32px;
+  }
+
+  .ac-steps-title {
+    margin-top: 8px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ac-button[aria-busy='true']::after {
-    animation: none;
-    background: var(--ink);
-    opacity: 0.5;
+@media (max-width: 480px) {
+  .ac-pair {
+    grid-template-columns: 1fr;
   }
+
+  .ac-form {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+}
+
+html[lang='ar'] .ac * {
+  letter-spacing: normal;
 }

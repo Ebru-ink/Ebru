@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flower } from '../brand/Mark.tsx';
 import { LINKS } from '../links.ts';
+import { Button, LinkButton } from '../site/ui/Button.tsx';
 import { sendRequest, SendError } from './send.ts';
 
 type Lang = 'en' | 'ar';
@@ -8,9 +9,14 @@ type Lang = 'en' | 'ar';
 const WORDS = {
   en: {
     switch: 'العربية',
-    eyebrow: 'Ask to try ebru',
+    eyebrow: 'Early access',
     title: 'ebru opens by invitation, for now.',
-    lead: 'Tell us about your team. We read every request, and invite teams as ebru grows. Already have a teammate on ebru? Ask them to invite you from their project: it is instant.',
+    lead: 'Tell us about your team. We invite teams a few at a time, as ebru grows.',
+    stepsTitle: 'What happens next',
+    steps: ['You send this form. It takes a minute.', 'A person on the team reads it, not a script.', 'Your invitation arrives by email. You sign in with the same address.'],
+    teammate: 'Already have a teammate on ebru?',
+    teammateLine: 'Ask them to invite you from their project. It is instant, no request needed.',
+    formTitle: 'Your request',
     name: 'Your name',
     email: 'Your email',
     emailHint: 'Your invitation comes here, and you will sign in with it.',
@@ -31,14 +37,20 @@ const WORDS = {
     refused: 'Something here is not right yet:',
     nameMissing: 'Write your name.',
     emailWrong: 'This does not look like an email address.',
-    sample: 'Want to see it first? Open the sample board',
+    privacyLink: 'Privacy',
+    termsLink: 'Terms',
     home: 'ebru, the website',
   },
   ar: {
     switch: 'English',
-    eyebrow: 'اطلب الدخول إلى ebru',
+    eyebrow: 'وصول مبكر',
     title: 'الدخول إلى ebru بالدعوة حاليًا.',
-    lead: 'أخبرنا عن فريقك. نقرأ كل طلب، وندعو الفرق كلما كبر ebru. لديك زميل على ebru بالفعل؟ اطلب منه أن يدعوك من مشروعه: يحدث ذلك فورًا.',
+    lead: 'أخبرنا عن فريقك. ندعو الفرق على دفعات كلما كبر ebru.',
+    stepsTitle: 'ماذا يحدث بعد ذلك',
+    steps: ['ترسل هذا النموذج. يستغرق دقيقة.', 'يقرؤه شخص من الفريق، لا برنامج.', 'تصلك الدعوة على بريدك، وتدخل بالعنوان نفسه.'],
+    teammate: 'لديك زميل على ebru بالفعل؟',
+    teammateLine: 'اطلب منه أن يدعوك من مشروعه. يحدث ذلك فورًا، دون طلب.',
+    formTitle: 'طلبك',
     name: 'اسمك',
     email: 'بريدك الإلكتروني',
     emailHint: 'تصلك الدعوة عليه، وتدخل به.',
@@ -59,7 +71,8 @@ const WORDS = {
     refused: 'هناك ما يحتاج إلى تصحيح:',
     nameMissing: 'اكتب اسمك.',
     emailWrong: 'لا يبدو هذا بريدًا إلكترونيًا.',
-    sample: 'تريد أن تراه أولًا؟ افتح اللوحة التجريبية',
+    privacyLink: 'الخصوصية',
+    termsLink: 'شروط الاستخدام',
     home: 'موقع ebru',
   },
 } as const;
@@ -78,13 +91,20 @@ function startingLang(): Lang {
 
 /**
  * Asking to try ebru, for people without an invitation: name, email, school, team size and a sentence, sent to ebru's
- * admins. The button shows its own loading bar until the server answers; problems appear right above it.
+ * admins. The button turns into a spinner until the server answers; problems appear right above it.
  */
 export function Access() {
   const [lang, setLang] = useState<Lang>(startingLang);
   const w = WORDS[lang];
   const shown = useMemo(() => Date.now(), []);
-  const [form, setForm] = useState({ name: '', email: '', school: '', team: 4, why: '', website: '' });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    school: '',
+    team: 4,
+    why: '',
+    website: '',
+  });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -114,7 +134,15 @@ export function Access() {
     if (Object.keys(own).length) return;
     setBusy(true);
     try {
-      await sendRequest({ ...form, name: form.name.trim(), email: form.email.trim(), school: form.school.trim(), why: form.why.trim(), lang, shown });
+      await sendRequest({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        school: form.school.trim(),
+        why: form.why.trim(),
+        lang,
+        shown,
+      });
       setSent(form.email.trim());
     } catch (e) {
       const err = e instanceof SendError ? e : new SendError('server');
@@ -145,42 +173,80 @@ export function Access() {
           </h1>
           <p className="ac-lead">{sent ? w.doneLine.replace('{email}', sent) : w.lead}</p>
           {sent && (
-            <a className="ac-button" href={LINKS.site}>
+            <LinkButton className="ac-again" href={LINKS.site}>
               {w.again}
-            </a>
+            </LinkButton>
           )}
         </div>
+
+        {!sent && (
+          <div className="ac-next">
+            <h2 className="ac-steps-title">{w.stepsTitle}</h2>
+            <ol className="ac-steps">
+              {w.steps.map((step, i) => (
+                <li key={step}>
+                  <span aria-hidden="true">{i + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <aside className="ac-mate">
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <circle cx="7.5" cy="7" r="3" />
+                <path d="M2 16.5c.6-2.8 2.8-4.5 5.5-4.5s4.9 1.7 5.5 4.5M13.5 4.2a3 3 0 0 1 0 5.6M15.5 12.4c1.3.7 2.2 2.2 2.5 4.1" />
+              </svg>
+              <p>
+                <b>{w.teammate}</b> {w.teammateLine}
+              </p>
+            </aside>
+          </div>
+        )}
 
         {!sent && (
           <form
             className="ac-form"
             noValidate
+            aria-labelledby="ac-form-title"
             onSubmit={(e) => {
               e.preventDefault();
               void send();
             }}
           >
-            <label className="ac-field">
-              <span>{w.name}</span>
-              <input dir="auto" autoComplete="name" maxLength={80} required value={form.name} aria-invalid={Boolean(fields.name)} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-              {fields.name && <small className="ac-problem">{fields.name}</small>}
-            </label>
+            <h2 id="ac-form-title" className="ac-form-title">
+              {w.formTitle}
+            </h2>
+            <div className="ac-pair">
+              <label className="ac-field">
+                <span>{w.name}</span>
+                <input dir="auto" autoComplete="name" maxLength={80} required value={form.name} aria-invalid={Boolean(fields.name)} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                {fields.name && <small className="ac-problem">{fields.name}</small>}
+              </label>
+              <label className="ac-field">
+                <span>
+                  {w.school} <em>{w.optional}</em>
+                </span>
+                <input dir="auto" autoComplete="organization" maxLength={120} value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} />
+              </label>
+            </div>
             <label className="ac-field">
               <span>{w.email}</span>
-              <input type="email" dir="ltr" autoComplete="email" maxLength={254} required value={form.email} aria-invalid={Boolean(fields.email)} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <input
+                type="email"
+                dir="ltr"
+                autoComplete="email"
+                maxLength={254}
+                required
+                value={form.email}
+                aria-invalid={Boolean(fields.email)}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
               {fields.email ? <small className="ac-problem">{fields.email}</small> : <small>{w.emailHint}</small>}
-            </label>
-            <label className="ac-field">
-              <span>
-                {w.school} <em>{w.optional}</em>
-              </span>
-              <input dir="auto" autoComplete="organization" maxLength={120} value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} />
             </label>
             <fieldset className="ac-field">
               <legend>{w.team}</legend>
               <div className="ac-sizes" role="radiogroup" aria-label={w.team}>
                 {SIZES.map((n) => (
-                  <button key={n} type="button" role="radio" aria-checked={form.team === n} onClick={() => setForm({ ...form, team: n })}>
+                  <button key={n} type="button" dir="ltr" role="radio" aria-checked={form.team === n} onClick={() => setForm({ ...form, team: n })}>
                     {n === 8 ? '8+' : n}
                   </button>
                 ))}
@@ -202,13 +268,12 @@ export function Access() {
                 {problem}
               </p>
             )}
-            <button type="submit" className="ac-button" disabled={busy} aria-busy={busy || undefined}>
-              <span>{busy ? w.sending : w.send}</span>
-            </button>
-            <p className="ac-fine">{w.privacy}</p>
-            <a className="ac-sample" href={`${LINKS.app}#/demo`}>
-              {w.sample}
-            </a>
+            <Button type="submit" className="ac-send" disabled={busy} aria-busy={busy || undefined} aria-label={busy ? w.sending : undefined}>
+              {w.send}
+            </Button>
+            <p className="ac-fine">
+              {w.privacy} <a href={`${LINKS.site}privacy`}>{w.privacyLink}</a> · <a href={`${LINKS.site}terms`}>{w.termsLink}</a>
+            </p>
           </form>
         )}
       </section>
