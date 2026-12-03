@@ -48,7 +48,7 @@
 
 .footer-end {
   display: grid;
-  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.6fr) auto;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) auto auto;
   gap: 16px clamp(24px, 5vw, 100px);
   align-items: end;
   padding: clamp(36px, 6svh, 70px) var(--gutter) clamp(24px, 4svh, 44px);
@@ -67,6 +67,13 @@
   border-bottom: 1.5px solid currentColor;
   padding-bottom: 2px;
   white-space: nowrap;
+}
+
+/* privacy, terms and deletion: always one line away */
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
 }
 
 /* Our sponsor: a quiet credit, centred, like the end titles of a film. */

@@ -89,6 +89,11 @@ export function Footer() {
           ebru is an AI-powered, multi-platform board for teamwork and workload evaluation. Built for the Technical English midterm, Foundation Year Engineering, NOVA University Lisbon and The Knowledge Hub.
         </p>
         <p>Team Atlas, its tasks and its scores are fictional sample data.</p>
+        <nav className="footer-legal" aria-label="Legal">
+          <a href={`${LINKS.site}privacy`}>Privacy</a>
+          <a href={`${LINKS.site}terms`}>Terms</a>
+          <a href={`${LINKS.site}delete-account`}>Delete your account</a>
+        </nav>
         <a
           href="#top"
           onClick={(event) => {
