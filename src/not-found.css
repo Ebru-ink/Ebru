@@ -1,0 +1,66 @@
+@import './brand/ebru.css';
+
+.missing {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  justify-items: start;
+  gap: 1.5rem;
+  max-inline-size: 52rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 5rem);
+}
+
+.missing-mark img {
+  display: block;
+}
+
+html[lang='en'] .missing-copy[lang='ar'],
+html[lang='ar'] .missing-copy[lang='en'] {
+  display: none;
+}
+
+.missing-copy h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7.5vw, 5.75rem);
+  line-height: 1.1;
+}
+
+.missing-copy p {
+  margin: 1rem 0 1.75rem;
+  color: var(--bone-2);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.missing-home,
+.missing-language {
+  min-block-size: 44px;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.missing-home {
+  display: inline-flex;
+  align-items: center;
+  background: var(--saff);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.missing-home:hover {
+  background: var(--bone);
+}
+
+.missing-language {
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+}
+
+.missing :focus-visible {
+  outline: 2px solid var(--saff);
+  outline-offset: 4px;
+}
