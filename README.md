@@ -107,6 +107,8 @@ The ink follows the published model of mathematical marbling (Lu, Jaffer et al.,
 
 This project is tested with BrowserStack. BrowserStack sponsors the testing infrastructure for this project.
 
+Enzonic sponsors ebru’s cloud infrastructure. [Enzonic Cloud](https://enzonic.com/cloud)
+
 </div>
 
 <br />
