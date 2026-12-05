@@ -1,18 +1,9 @@
-/**
- * Sends one finished survey to Appwrite (project "Ebru", table research/survey). The table lets anybody
- * add a row and nobody read one, so the page needs no key: only the public project id. Answers carry no
- * names and no address; Appwrite checks every value against the table's columns.
- */
+/** Sends one finished anonymous survey to the public submission route. */
 import { BACKEND } from '../links.ts';
-
-const ENDPOINT = BACKEND.endpoint;
-const PROJECT = BACKEND.project;
-const DATABASE = 'research';
-const TABLE = 'survey';
 
 export type Row = Record<string, string | number | boolean | string[]>;
 
-/** Waits at most this long for Appwrite before the student is told to try again. */
+/** Waits this long for the API before the student is told to try again. */
 const PATIENCE = 15000;
 
 export class SendError extends Error {
@@ -25,15 +16,15 @@ export class SendError extends Error {
   }
 }
 
-export async function sendAnswers(row: Row): Promise<void> {
+export async function sendAnswers(row: Row, id: string): Promise<void> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), PATIENCE);
   let res: Response;
   try {
-    res = await fetch(`${ENDPOINT}/tablesdb/${DATABASE}/tables/${TABLE}/rows`, {
+    res = await fetch(`${BACKEND.endpoint}/public/survey`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Appwrite-Project': PROJECT },
-      body: JSON.stringify({ rowId: 'unique()', data: row }),
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': id },
+      body: JSON.stringify(row),
       signal: stop.signal,
     });
   } catch {

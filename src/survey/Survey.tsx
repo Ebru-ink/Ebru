@@ -139,6 +139,7 @@ export function Survey() {
   /** The print of the answers that were just sent, kept for the thank-you screen. */
   const [sentPrint, setSentPrint] = useState<Splash[]>([]);
   const started = useRef(load<Draft>(session, DRAFT)?.started ?? 0);
+  const submission = useRef<{ id: string; content: string; row: Row } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const flood = useRef<FloodHandle>(null);
   const moving = useRef(false);
@@ -229,7 +230,13 @@ export function Survey() {
     if (status.kind === 'sending') return;
     setStatus({ kind: 'sending' });
     try {
-      await sendAnswers(row(finish));
+      const payload = row(finish);
+      const content = JSON.stringify({ ...payload, seconds: 0 });
+      const previous = submission.current;
+      const pending = previous && previous.content === content ? previous : { id: crypto.randomUUID(), content, row: payload };
+      submission.current = pending;
+      await sendAnswers(pending.row, pending.id);
+      submission.current = null;
       save(local, SENT, Date.now());
       const print = splashesOf({ ...answers, ...finish });
       setSentPrint(print);

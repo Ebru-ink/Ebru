@@ -1,8 +1,4 @@
-/**
- * Sends an access request to ebru's access function (Backend functions/access), the one route anybody may call without
- * an account. The page needs no key: only the public project id. The function checks every field, keeps one open
- * request per email, and answers the same way whether the email asked before or not.
- */
+/** Sends an access request. The API checks each field and keeps one open request per email. */
 import { BACKEND } from '../links.ts';
 
 export interface AccessRequest {
@@ -35,10 +31,10 @@ export async function sendRequest(input: AccessRequest): Promise<void> {
   const timer = setTimeout(() => stop.abort(), PATIENCE);
   let res: Response;
   try {
-    res = await fetch(`${BACKEND.endpoint}/functions/access/executions`, {
+    res = await fetch(`${BACKEND.endpoint}/public/access-requests`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Appwrite-Project': BACKEND.project },
-      body: JSON.stringify({ body: JSON.stringify(input), async: false, path: '/requests', method: 'POST', headers: { 'content-type': 'application/json' } }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
       signal: stop.signal,
     });
   } catch {
@@ -46,18 +42,11 @@ export async function sendRequest(input: AccessRequest): Promise<void> {
   } finally {
     clearTimeout(timer);
   }
+  if (res.ok) return;
   if (res.status === 429) throw new SendError('busy');
-  if (!res.ok) throw new SendError('server');
-  const execution = (await res.json().catch(() => null)) as { responseStatusCode?: number; responseBody?: string } | null;
-  const status = execution?.responseStatusCode ?? 0;
-  if (status >= 200 && status < 300) return;
-  let fields: Record<string, string> = {};
-  try {
-    fields = (JSON.parse(execution?.responseBody ?? '{}') as { error?: { fields?: Record<string, string> } }).error?.fields ?? {};
-  } catch {
-    // The answer had no reasons; the page says it generally.
+  if (res.status === 400 || res.status === 422) {
+    const result = (await res.json().catch(() => null)) as { error?: { fields?: Record<string, string> } } | null;
+    throw new SendError('refused', result?.error?.fields ?? {});
   }
-  if (status === 429) throw new SendError('busy');
-  if (status === 400 || status === 422) throw new SendError('refused', fields);
   throw new SendError('server');
 }
