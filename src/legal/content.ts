@@ -66,7 +66,8 @@ export const WORDS: Record<Lang, Words> = {
             title: 'Where it is kept, and who helps us',
             body: [],
             list: [
-              'Appwrite Cloud, in Frankfurt, Germany: accounts, the database, files, ebru’s functions and its emails.',
+              'Enzonic Cloud: the application server runs in France. Accounts and database data are stored in the United States.',
+              'Rapidfile Upload API: private files attached to projects. Resend: transactional email such as sign-in codes and invitations.',
               'An AI provider: when you ask Kalem something, your question and the part of your team’s board it needs go to the model that answers. If you add your own provider in your settings, they go to that provider, under its terms. Your own key is stored encrypted and only ebru’s functions can read it.',
               'Sentry: error reports, with IDs only.',
               'Google: only if you choose to sign in with Google.',
@@ -211,7 +212,8 @@ export const WORDS: Record<Lang, Words> = {
             title: 'أين يُحفظ، ومن يساعدنا',
             body: [],
             list: [
-              'Appwrite Cloud في فرانكفورت بألمانيا: الحسابات وقاعدة البيانات والملفات ووظائف ebru ورسائله.',
+              'Enzonic Cloud: يعمل خادم التطبيق في فرنسا، وتُحفظ الحسابات وبيانات قاعدة البيانات في الولايات المتحدة.',
+              'Rapidfile Upload API للملفات الخاصة المُرفقة بالمشاريع. وResend للرسائل اللازمة للخدمة، مثل رموز الدخول والدعوات.',
               'مزوّد ذكاء اصطناعي: حين تسأل قلم، يذهب سؤالك والجزء الذي يحتاجه من لوحة فريقك إلى النموذج الذي يجيب. وإن أضفت مزوّدك الخاص في إعداداتك، يذهب إليه وفق شروطه. ويُحفظ مفتاحك مشفّرًا ولا تقرؤه إلا وظائف ebru.',
               'Sentry: تقارير الأخطاء، بالمعرّفات فقط.',
               'Google: فقط إن اخترت الدخول بحساب Google.',
