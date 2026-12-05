@@ -45,7 +45,7 @@ function Laptop({ papers }: { papers: Record<string, string> }) {
             <canvas data-window />
           </div>
           <h4>
-            {WEEK.worst?.member.first} will have too much on {WEEK.worst?.weekday}.
+            {WEEK.worst?.member.first} holds too much of the work.
           </h4>
           <p className="ui-balance">
             <b>{WEEK.balance}</b>
@@ -57,7 +57,7 @@ function Laptop({ papers }: { papers: Record<string, string> }) {
           </p>
           <ul className="ui-mates">
             {WEEK.loads.map((l) => (
-              <li key={l.id} data-full={l.ratio > 1}>
+              <li key={l.id} data-full={l.ratio > 1.25}>
                 <Ring person={person(l.id)!} ratio={l.ratio} paper={papers[l.id] ?? null} />
                 <p>
                   {person(l.id)!.first}
@@ -82,7 +82,7 @@ function Laptop({ papers }: { papers: Record<string, string> }) {
           <ul className="ui-next">
             {NEXT.map((t) => (
               <li key={t.id}>
-                <b>{dayOf(t)}</b>
+                <b>{dayOf('en', t)}</b>
                 <span>{shortTitle(t.id, t.title)}</span>
                 <img src={person(t.assignees[0].member)!.portrait} alt="" loading="lazy" style={{ '--c': memberHex(t.assignees[0].member) } as React.CSSProperties} />
               </li>

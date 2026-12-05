@@ -26,8 +26,8 @@ export function linksFor(vars: Vars = {}) {
     site: pick(vars, 'VITE_SITE_URL') || at(),
     /** The board, the platform itself. */
     app: pick(vars, 'VITE_APP_URL') || at('app'),
-    /** Appwrite, behind our own domain, so its session cookie is first-party for every ebru site. */
-    api: (pick(vars, 'VITE_API_URL') || `${at('api')}v1`).replace(/\/$/, ''),
+    /** The platform API behind our own domain, so its session cookie is first-party for every ebru site. */
+    api: (pick(vars, 'VITE_API_URL') || pick(vars, 'VITE_EBRU_API_ORIGIN') || `${at('api')}v1`).replace(/\/$/, ''),
     /** Kalem's presentation of ebru. */
     kalem: pick(vars, 'VITE_KALEM_URL') || at('kalem'),
     /** The team's slides. */
@@ -41,9 +41,9 @@ const vars: Vars = import.meta.env ?? {};
 
 export const LINKS: Links = linksFor(vars);
 
-/** The backend every ebru page talks to. */
+/** The backend every ebru page talks to; a staging build points both at the staging project. */
 export const BACKEND = {
-  endpoint: LINKS.api,
+  endpoint: pick(vars, 'VITE_APPWRITE_ENDPOINT') || LINKS.api,
   project: pick(vars, 'VITE_APPWRITE_PROJECT') || PROJECT,
 } as const;
 
