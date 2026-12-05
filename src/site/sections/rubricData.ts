@@ -43,6 +43,6 @@ export const TOTAL = CRITERIA.reduce((s, c) => s + c.marks, 0);
 export const LIVE = CRITERIA.reduce((s, c) => s + c.live, 0);
 export const CHECKABLE = TOTAL - LIVE;
 
-/** The teammate with the most room this week, straight from the forecast. */
-const calm = [...plan.before.members].sort((a, b) => a.peak.ratio - b.peak.ratio)[0];
-export const HELPER = { id: calm.member.id, first: calm.member.first, load: Math.round(calm.peak.ratio * 100) };
+/** The teammate with the most room in the project, straight from the forecast. */
+const calm = [...plan.before.members].sort((a, b) => a.load - b.load)[0];
+export const HELPER = { id: calm.member.id, first: calm.member.first, load: Math.round(calm.load * 100) };

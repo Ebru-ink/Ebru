@@ -22,7 +22,7 @@ const PRINTS: Print[] = [
     line: 'One color, everywhere. Says it’s fine.',
     board: 'Everything on time.',
     sees: 'One ink in most of the picture.',
-    does: 'Offers two of their tasks to teammates with free hours.',
+    does: 'Offers two of their tasks to teammates with room to spare.',
   },
   {
     id: 'jellyfish',

@@ -3,24 +3,20 @@
  * FairProof / FairGuard engines. Plain data only: no framework types here.
  */
 
-export type Skill =
-  | 'design'
-  | 'research'
-  | 'frontend'
-  | 'backend'
-  | 'mobile'
-  | 'data'
-  | 'qa'
-  | 'devops';
+/** A skill's name from the project's own list, in lower case: "research", "slides", "data analysis". */
+export type Skill = string;
 
 export interface Member {
   id: string;
   name: string;
   first: string;
   role: string;
+  /** What this member can do. A task goes to someone only when they can do every one of its skills. */
   skills: Skill[];
-  /** Sustainable effort points per working day, learned from past velocity. */
-  capacity: number;
+  /** The skills they can lead; each one is also in `skills`. */
+  leads?: Skill[];
+  /** Skills they want to learn, never in `skills`: they can pair on such a task with someone who has it, not take it alone. */
+  learning?: Skill[];
   /** Identity colour used for charts and avatars (CSS colour). */
   color: string;
   /** Soft tint used for cards and highlights. */
@@ -69,6 +65,15 @@ export interface EvidenceSeen {
   missing: string[];
   /** How Kalem read it: image, file, text, link (only the words about it) or none. */
   how: 'image' | 'file' | 'text' | 'link' | 'none';
+}
+
+export interface ProofTogether {
+  /** 0..1, how much of the task the pieces show between them. */
+  complete: number;
+  summary: string;
+  covered: string[];
+  missing: string[];
+  ask?: string;
 }
 
 export interface Assignment {
@@ -128,6 +133,8 @@ export interface Task {
   /** 0..1 progress for work in flight. */
   progress?: number;
   evidence: Evidence[];
+  /** Kalem's check of all the proof read as one hand-in, while it still matches the proof (real projects only). */
+  together?: ProofTogether;
   execution: Execution;
   /** In-flight work FairGuard may split but never move. */
   locked?: boolean;
@@ -144,6 +151,4 @@ export interface Team {
   today: string;
   /** Final project deadline (ISO date). */
   deadline: string;
-  /** Week days off, 0 = Sunday. */
-  weekend: number[];
 }
