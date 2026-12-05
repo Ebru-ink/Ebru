@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
           privacy: resolve(root, 'privacy.html'),
           terms: resolve(root, 'terms.html'),
           deletion: resolve(root, 'delete-account.html'),
+          missing: resolve(root, '404.html'),
         },
       },
     },
