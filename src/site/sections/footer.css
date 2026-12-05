@@ -120,7 +120,7 @@
   list-style: none;
 }
 
-/* Each logo sits in a box of the same height, so the two stand level. */
+/* Each logo sits in a box of the same height. */
 .sponsor-item {
   display: grid;
   height: clamp(44px, 4.6vw, 62px);
@@ -141,6 +141,20 @@
   aspect-ratio: 200 / 44;
 }
 
+.sponsor-logo-enzonic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  aspect-ratio: auto;
+  color: var(--bone);
+  font-size: clamp(26px, 3.8vw, 38px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
 /* The hover moves the images, not the link: GSAP brings the link in, and the two must not fight over it. */
 .sponsor-logo img {
   position: absolute;
@@ -151,6 +165,13 @@
   transition:
     opacity 0.3s ease,
     transform 0.3s ease;
+}
+
+.sponsor-logo-enzonic img {
+  position: static;
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
 }
 
 .sponsor-logo:hover img,

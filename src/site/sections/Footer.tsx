@@ -34,6 +34,12 @@ function Sponsors() {
             <img src="./ebru/sponsor-sentry.svg" alt="" width="200" height="44" loading="lazy" decoding="async" />
           </a>
         </li>
+        <li className="sponsor-item">
+          <a className="sponsor-logo sponsor-logo-enzonic" href="https://enzonic.com/cloud" target="_blank" rel="sponsored noopener noreferrer">
+            <img src="./ebru/sponsor-enzonic.svg" alt="" width="36" height="36" loading="lazy" decoding="async" />
+            <span>Enzonic</span>
+          </a>
+        </li>
       </ul>
     </aside>
   );
