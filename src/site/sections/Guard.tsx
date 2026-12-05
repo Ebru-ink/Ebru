@@ -2,8 +2,7 @@ import { useGSAP } from '@gsap/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { memberHex } from '../../brand/palette.ts';
 import { tasks, team } from '../../data/atlas.ts';
-import { weekdayName } from '../../engine/calendar.ts';
-import { applySuggestion, forecast, type Forecast } from '../../engine/fairguard.ts';
+import { applySuggestion, forecast, OVERLOAD, type Forecast } from '../../engine/fairguard.ts';
 import { clamp, lerp, smooth, span } from '../../ink/random.ts';
 import { pixelRatio, reducedMotion, reportFrame } from '../../ink/quality.ts';
 import { plan } from '../data.ts';
@@ -15,42 +14,40 @@ import './guard.css';
 
 const EDGE = ['#2a3df0', '#f4ece0', '#ff5a3c', '#ffb43a'];
 const ids = team.members.map((m) => m.id);
-const days = plan.before.days;
-const STORM = days.indexOf(plan.before.members.find((m) => m.member.id === 'omar')!.peak.day);
 
-/** Forecast before any move, after the first, after both. */
+/** Forecast before any move, after the first, after the second. */
 const steps: Forecast[] = (() => {
   const out = [plan.before];
   let current = tasks;
-  for (const s of plan.suggestions) {
+  for (const s of plan.suggestions.slice(0, 2)) {
     current = applySuggestion(current, s);
     out.push(forecast(team, current));
   }
+  while (out.length < 3) out.push(out[out.length - 1]);
   return out;
 })();
 
-const loadAt = (f: Forecast, id: string, day: number) => {
-  const p = f.members.find((m) => m.member.id === id)!.points;
-  const i = Math.floor(day);
-  return lerp(p[i].ratio, p[Math.min(p.length - 1, i + 1)].ratio, day - i);
-};
+const loadOf = (f: Forecast, id: string) => f.members.find((m) => m.member.id === id)!.load;
 const name = (id: string) => team.members.find((m) => m.id === id)!.first;
-const peak = (f: Forecast, id: string) => Math.round(f.members.find((m) => m.member.id === id)!.peak.ratio * 100);
+const pct = (f: Forecast, id: string) => Math.round(loadOf(f, id) * 100);
 
 /** Scroll positions of the story. */
-const BEATS = { week: [0.05, 0.34], first: [0.43, 0.58], second: [0.6, 0.72], rest: [0.76, 0.95] } as const;
+const BEATS = { rise: [0.05, 0.34], first: [0.43, 0.58], second: [0.6, 0.72], rest: [0.76, 0.95] } as const;
+const MARKS = ['Now', 'Move 1', 'Move 2', 'Balanced'] as const;
 
 interface Moment {
-  day: number;
+  rise: number;
   first: number;
   second: number;
+  pos: number;
 }
 
 function momentAt(p: number): Moment {
   return {
-    day: p < BEATS.rest[0] ? STORM * smooth(span(p, ...BEATS.week)) : lerp(STORM, days.length - 1, smooth(span(p, ...BEATS.rest))),
+    rise: smooth(span(p, ...BEATS.rise)),
     first: span(p, ...BEATS.first),
     second: span(p, ...BEATS.second),
+    pos: clamp(p),
   };
 }
 
@@ -59,10 +56,10 @@ function loadsAt(m: Moment): number[] {
   const one = smooth(clamp((m.first - 0.12) / 0.76));
   const two = smooth(clamp((m.second - 0.12) / 0.76));
   return ids.map((id) => {
-    const a = loadAt(steps[0], id, m.day);
-    const b = loadAt(steps[1], id, m.day);
-    const c = loadAt(steps[2], id, m.day);
-    return lerp(lerp(a, b, one), c, two);
+    const a = loadOf(steps[0], id);
+    const b = loadOf(steps[1], id);
+    const c = loadOf(steps[2], id);
+    return lerp(lerp(a, b, one), c, two) * m.rise;
   });
 }
 
@@ -71,12 +68,11 @@ export function Guard() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const progress = useRef(0);
   const marker = useRef<HTMLElement>(null);
-  const [day, setDay] = useState(0);
   const [loads, setLoads] = useState<number[]>(() => ids.map(() => 0));
   const [stage, setStage] = useState(0);
   const [approved, setApproved] = useState<number[]>([]);
 
-  const pairs = useMemo(() => plan.suggestions.map((s) => ({ ...s, fromIndex: ids.indexOf(s.from), toIndex: ids.indexOf(s.to) })), []);
+  const pairs = useMemo(() => plan.suggestions.slice(0, 2).map((s) => ({ ...s, fromIndex: ids.indexOf(s.from), toIndex: ids.indexOf(s.to) })), []);
 
   useEffect(() => {
     const still = reducedMotion();
@@ -110,10 +106,7 @@ export function Guard() {
       const now = loadsAt(m);
       stageInk?.draw({
         loads: now,
-        pours: [
-          { from: pairs[0].fromIndex, to: pairs[0].toIndex, q: m.first },
-          { from: pairs[1].fromIndex, to: pairs[1].toIndex, q: m.second },
-        ],
+        pours: pairs.map((pair, i) => ({ from: pair.fromIndex, to: pair.toIndex, q: i === 0 ? m.first : m.second })),
         time: still ? 2 : time,
         dt,
         still,
@@ -121,15 +114,14 @@ export function Guard() {
         ratio: Math.min(pixelRatio(), 1.5),
       });
       reportFrame(deltaMs / 1000);
-      if (marker.current) marker.current.style.left = `${(m.day / (days.length - 1)) * 100}%`;
+      if (marker.current) marker.current.style.left = `${m.pos * 100}%`;
       const rounded = now.map((v) => Math.round(v * 100));
-      const text = `${Math.round(m.day)}|${rounded.join()}`;
+      const text = rounded.join();
       if (text !== lastText) {
         lastText = text;
-        setDay(Math.round(m.day));
         setLoads(rounded);
       }
-      const s = m.second > 0.5 ? 3 : m.first > 0.5 ? 2 : p > BEATS.week[1] - 0.03 ? 1 : 0;
+      const s = m.second > 0.5 ? 3 : m.first > 0.5 ? 2 : p > BEATS.rise[1] - 0.03 ? 1 : 0;
       if (s !== lastStage) {
         if (s > lastStage) (s === 1 ? settle : () => plop(0.6))();
         lastStage = s;
@@ -172,92 +164,90 @@ export function Guard() {
 
   const caption =
     stage === 0
-      ? 'The week as it stands today.'
+      ? 'Each teammate’s share of the whole project.'
       : stage === 1
-        ? `${weekdayName(worst.peak.day)}. ${worst.member.first} will have too much.`
+        ? `${worst.member.first} holds ${pct(steps[0], worst.member.id)}% of an even share.`
         : stage === 2
           ? 'One move takes most of the pressure off.'
-          : day > STORM
-            ? 'The rest of the project. Nobody will have too much.'
-            : 'Two moves. That is all it takes.';
+          : 'Two moves. The team is back in balance.';
 
   return (
     <section className="guard" id="guard" ref={root} data-nav="light">
       <CombEdge from="#0f9d8f" bands={EDGE} />
       <div className="guard-track">
-      <div className="guard-pin">
-        <div className="guard-head">
-          <h2 className="display guard-title">Spread it before it spills.</h2>
-          <p className="guard-lead lead">FairGuard reads deadlines, pace and history, sees the overload days before it happens, and proposes the fewest moves that prevent it. People approve. Always.</p>
-        </div>
+        <div className="guard-pin">
+          <div className="guard-head">
+            <h2 className="display guard-title">Spread it before it spills.</h2>
+            <p className="guard-lead lead">FairGuard tracks every teammate’s share of the whole project, spots overload early, and proposes the fewest fair moves that respect skills. People approve. Always.</p>
+          </div>
 
-        <div className="guard-board">
-          <div className="guard-jars">
-            <p className="guard-caption" key={caption}>
-              {caption}
-            </p>
-            <canvas ref={canvas} aria-hidden="true" />
-            <ul className="guard-names">
-              {ids.map((id, i) => (
-                <li key={id} data-over={loads[i] > 100}>
-                  <b>{name(id)}</b>
-                  <span>{loads[i]}%</span>
-                </li>
-              ))}
-            </ul>
-            <div className="guard-days" aria-hidden="true">
-              <i ref={marker} />
-              {days.map((d, i) => (
-                <span key={d} style={{ left: `${(i / (days.length - 1)) * 100}%` }} data-on={i === day} data-storm={i === STORM}>
-                  {weekdayName(d, 'short')} {Number(d.slice(8))}
+          <div className="guard-board">
+            <div className="guard-jars">
+              <p className="guard-caption" key={caption}>
+                {caption}
+              </p>
+              <canvas ref={canvas} aria-hidden="true" />
+              <ul className="guard-names">
+                {ids.map((id, i) => (
+                  <li key={id} data-over={loads[i] > OVERLOAD * 100}>
+                    <b>{name(id)}</b>
+                    <span>{loads[i]}%</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="guard-days" aria-hidden="true">
+                <i ref={marker} />
+                {MARKS.map((label, i) => (
+                  <span key={label} style={{ left: `${(i / (MARKS.length - 1)) * 100}%` }} data-on={i === stage} data-storm={i === 0}>
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="guard-side">
+              <div className="guard-balance">
+                <span className="guard-number" key={balance}>
+                  {balance}
                 </span>
-              ))}
+                <span>team balance, out of 100</span>
+              </div>
+              {pairs.map((s, i) => {
+                const shown = stage >= 1;
+                const done = approved.includes(i);
+                return (
+                  <article key={s.taskId} className="move" data-shown={shown} data-run={stage >= i + 2} data-done={done} style={{ transitionDelay: shown ? `${i * 0.12}s` : '0s' }}>
+                    <div className="move-dots" aria-hidden="true">
+                      <i style={{ background: memberHex(s.from) }} />
+                      <i style={{ background: memberHex(s.to) }} />
+                    </div>
+                    <h3>
+                      {s.kind === 'move' ? `Move ${s.taskTitle} to ${name(s.to)}` : `Share ${s.taskTitle} between ${name(s.from)} and ${name(s.to)}`}
+                    </h3>
+                    <p>
+                      {s.kind === 'move' ? `${name(s.to)} has the skills and room. ` : `${name(s.to)} can pair on it. `}
+                      {name(s.from)} {pct(steps[i], s.from)}% to {pct(steps[i + 1], s.from)}%, {name(s.to)} {pct(steps[i], s.to)}% to {pct(steps[i + 1], s.to)}%.
+                    </p>
+                    <button
+                      type="button"
+                      aria-pressed={done}
+                      onClick={() => {
+                        setApproved(done ? approved.filter((k) => k !== i) : [...approved, i]);
+                        plop(done ? 0.8 : 0.3);
+                      }}
+                    >
+                      <span className="move-ink" aria-hidden="true" />
+                      <span>{done ? 'Approved by you' : 'Approve'}</span>
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           </div>
-
-          <div className="guard-side">
-            <div className="guard-balance">
-              <span className="guard-number" key={balance}>
-                {balance}
-              </span>
-              <span>team balance, out of 100</span>
-            </div>
-            {pairs.map((s, i) => {
-              const shown = stage >= 1;
-              const done = approved.includes(i);
-              return (
-                <article key={s.taskId} className="move" data-shown={shown} data-run={stage >= i + 2} data-done={done} style={{ transitionDelay: shown ? `${i * 0.12}s` : '0s' }}>
-                  <div className="move-dots" aria-hidden="true">
-                    <i style={{ background: memberHex(s.from) }} />
-                    <i style={{ background: memberHex(s.to) }} />
-                  </div>
-                  <h3>
-                    {s.kind === 'move' ? `Move ${s.taskTitle} to ${name(s.to)}` : `Share ${s.taskTitle} between ${name(s.from)} and ${name(s.to)}`}
-                  </h3>
-                  <p>
-                    {s.kind === 'move' ? `${name(s.to)} has the skills and the hours. ` : `${name(s.to)} can pair on it. `}
-                    {name(s.from)} {peak(steps[i], s.from)}% to {peak(steps[i + 1], s.from)}%, {name(s.to)} {peak(steps[i], s.to)}% to {peak(steps[i + 1], s.to)}%.
-                  </p>
-                  <button
-                    type="button"
-                    aria-pressed={done}
-                    onClick={() => {
-                      setApproved(done ? approved.filter((k) => k !== i) : [...approved, i]);
-                      plop(done ? 0.8 : 0.3);
-                    }}
-                  >
-                    <span className="move-ink" aria-hidden="true" />
-                    <span>{done ? 'Approved by you' : 'Approve'}</span>
-                  </button>
-                </article>
-              );
-            })}
-          </div>
+          <p className="sr-only">
+            Workload for a fictional team: without changes {worst.member.first} holds {pct(steps[0], 'omar')} percent of an even share of the project. Two approved moves raise team balance from {steps[0].balance} to {steps[2].balance}.
+          </p>
         </div>
-        <p className="sr-only">
-          Forecast for a fictional team: without changes {worst.member.first} reaches {peak(steps[0], 'omar')} percent of capacity on {weekdayName(worst.peak.day)}. Two approved moves raise team balance from {steps[0].balance} to {steps[2].balance}.
-        </p>
-      </div>
       </div>
     </section>
   );

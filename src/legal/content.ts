@@ -16,7 +16,7 @@ export interface Page {
   sections: Section[];
 }
 
-export const UPDATED = '2026-12-03';
+export const UPDATED = '2026-12-05';
 
 interface Words {
   switch: string;
@@ -47,7 +47,7 @@ export const WORDS: Record<Lang, Words> = {
             body: [],
             list: [
               'Your account: your email, your name and your language. You sign in with a code sent to your email, or with Google.',
-              'Your place in a team: the name and colour the team sees, the skills you can do, lead or want to learn, and the hours you have each week.',
+              'Your place in a team: the name and colour the team sees, and the skills you can do, lead or want to learn.',
               'Your team’s work: tasks, notes, dates, the proof you hand in (links, notes and files), decisions, the rubric and a log of changes.',
               'Your chats with Kalem, the AI in ebru, and the changes it prepared for you.',
               'If you ask to try ebru: your name, email, school, team and what you wrote.',
@@ -193,7 +193,7 @@ export const WORDS: Record<Lang, Words> = {
             body: [],
             list: [
               'حسابك: بريدك واسمك ولغتك. تدخل برمز يصل إلى بريدك، أو بحساب Google.',
-              'مكانك في الفريق: الاسم واللون الذي يراه فريقك، والمهارات التي تجيدها أو تقودها أو تريد تعلّمها، وساعاتك المتاحة كل أسبوع.',
+              'مكانك في الفريق: الاسم واللون الذي يراه فريقك، والمهارات التي تجيدها أو تقودها أو تريد تعلّمها.',
               'عمل فريقك: المهام والملاحظات والمواعيد والإثباتات التي تسلّمها (روابط وملاحظات وملفات) والقرارات ومعايير التقييم وسجل التغييرات.',
               'محادثاتك مع قلم، الذكاء الاصطناعي في ebru، والتغييرات التي جهّزها لك.',
               'إن طلبت تجربة ebru: اسمك وبريدك وجامعتك وفريقك وما كتبته.',
