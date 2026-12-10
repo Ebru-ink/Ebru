@@ -9,17 +9,23 @@ const url = (key: string) => {
   return value && /^https:\/\//.test(value) ? value : null;
 };
 
-/** The link for each platform, or null while it is not out yet ("coming soon"). */
-export const LINKS_BY_PLATFORM: Record<Platform, string | null> = {
+/** The store or web link, or null while it is not available. */
+export const LINKS_BY_PLATFORM: Record<Exclude<Platform, 'windows'>, string | null> = {
   // the Google Play testing track: people join the test, then install from Play
   android: url('VITE_PLAY_TESTING_URL'),
   // iPhone and iPad install only from the App Store
   ios: url('VITE_APP_STORE_URL'),
   // a Mac app outside the Mac App Store needs Developer ID signing and notarization
   mac: url('VITE_MAC_DOWNLOAD_URL'),
-  windows: url('VITE_WINDOWS_DOWNLOAD_URL'),
   web: LINKS.app,
 };
+
+const windowsRelease = 'https://github.com/Ebru-ink/Ebru/releases/latest/download';
+
+export const WINDOWS_DOWNLOADS = [
+  { architecture: 'x64', href: `${windowsRelease}/ebru-setup-x64.exe` },
+  { architecture: 'ARM64', href: `${windowsRelease}/ebru-setup-arm64.exe` },
+] as const;
 
 /** The visitor's own platform, so their download comes first. */
 export function detect(): Platform {

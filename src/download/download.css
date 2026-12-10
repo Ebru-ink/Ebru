@@ -147,6 +147,34 @@
   gap: 14px;
 }
 
+.dl-act .btn {
+  width: 100%;
+}
+
+.dl-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.dl .dl-choices .btn {
+  padding-inline: 12px;
+}
+
+.dl-beta {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
 .dl-act p {
   max-width: 30em;
   font-size: clamp(16px, 1.25vw, 19px);
