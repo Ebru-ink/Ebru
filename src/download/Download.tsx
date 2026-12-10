@@ -7,7 +7,7 @@ import { gsap, revealCopy, revealTitle } from '../site/motion.ts';
 import { Devices } from '../site/sections/Platforms.tsx';
 import { LinkButton } from '../site/ui/Button.tsx';
 import { Icon, PLATFORM_MARK, STORE_MARK } from './icons.tsx';
-import { detect, LINKS_BY_PLATFORM, ORDER, type Platform } from './platforms.ts';
+import { detect, LINKS_BY_PLATFORM, ORDER, WINDOWS_DOWNLOADS, type Platform } from './platforms.ts';
 
 type Lang = 'en' | 'ar';
 
@@ -20,24 +20,24 @@ const WORDS = {
     lead: 'The same board, the same team and the same Kalem on your phone, your laptop and the web. Sign in with the email your team invited, and every drop lands in the same picture.',
     mine: 'This device',
     soon: 'Coming soon',
+    beta: 'Beta',
     invite: 'ebru opens by invitation for now.',
     ask: 'No invitation yet? Ask to try ebru',
     names: { android: 'Android', ios: 'iPhone & iPad', mac: 'Mac', windows: 'Windows', web: 'Web' },
     ready: {
-      android: 'Join the test on Google Play, then install ebru from Play. Updates arrive on their own.',
+      android: 'ebru for Android is currently in testing on Google Play. Join the test to install it and receive updates through Google Play.',
       ios: 'From the App Store.',
       mac: 'Signed and notarized, straight from us.',
-      windows: 'Signed, straight from us.',
       web: 'Works today in any modern browser. Nothing to install.',
     },
     waiting: {
-      android: 'The Google Play test opens soon. Until then, ebru works in your phone’s browser.',
+      android: 'ebru for Android is currently in testing on Google Play. You can use ebru in your phone’s browser.',
       ios: 'On its way to the App Store. Until then, open ebru in Safari and add it to your Home Screen.',
       mac: 'On its way. Until then, ebru works in your browser.',
-      windows: 'On its way. Until then, ebru works in your browser.',
       web: '',
     },
-    go: { android: 'Join the test', ios: 'Get it on the App Store', mac: 'Download for Mac', windows: 'Download for Windows', web: 'Open ebru' },
+    windows: 'Choose the installer for your processor.',
+    go: { android: 'Join the test', ios: 'Get it on the App Store', mac: 'Download for Mac', windows: 'Download', web: 'Open ebru' },
     browser: 'Open in the browser',
   },
   ar: {
@@ -48,24 +48,24 @@ const WORDS = {
     lead: 'اللوحة نفسها، والفريق نفسه، وقلم نفسه على هاتفك وحاسوبك وعلى الويب. ادخل بالبريد الذي دعاك به فريقك، فتقع كل قطرة في الصورة نفسها.',
     mine: 'هذا الجهاز',
     soon: 'قريبًا',
+    beta: 'بيتا',
     invite: 'الدخول إلى ebru بالدعوة حاليًا.',
     ask: 'لا توجد دعوة بعد؟ اطلب الدخول',
     names: { android: 'أندرويد', ios: 'آيفون وآيباد', mac: 'ماك', windows: 'ويندوز', web: 'الويب' },
     ready: {
-      android: 'انضم إلى الاختبار على Google Play، ثم ثبّت ebru من Play. تصلك التحديثات تلقائيًا.',
+      android: 'نسخة ebru لأندرويد في مرحلة الاختبار حاليًا على Google Play. انضم إلى الاختبار لتثبيتها وتلقّي التحديثات من المتجر.',
       ios: 'من App Store.',
       mac: 'موقّع ومعتمد من Apple، منّا مباشرة.',
-      windows: 'موقّع، منّا مباشرة.',
       web: 'يعمل اليوم في أي متصفح حديث، دون تثبيت شيء.',
     },
     waiting: {
-      android: 'يفتح اختبار Google Play قريبًا. حتى ذلك الحين، يعمل ebru في متصفح هاتفك.',
+      android: 'نسخة ebru لأندرويد في مرحلة الاختبار حاليًا على Google Play. يمكنك استخدام ebru في متصفح هاتفك.',
       ios: 'في طريقه إلى App Store. حتى ذلك الحين، افتح ebru في Safari وأضفه إلى الشاشة الرئيسية.',
       mac: 'في الطريق. حتى ذلك الحين، يعمل ebru في متصفحك.',
-      windows: 'في الطريق. حتى ذلك الحين، يعمل ebru في متصفحك.',
       web: '',
     },
-    go: { android: 'انضم إلى الاختبار', ios: 'احصل عليه من App Store', mac: 'نزّل لماك', windows: 'نزّل لويندوز', web: 'افتح ebru' },
+    windows: 'اختر المثبّت المناسب لمعالج جهازك.',
+    go: { android: 'انضم إلى الاختبار', ios: 'احصل عليه من App Store', mac: 'نزّل لماك', windows: 'نزّل', web: 'افتح ebru' },
     browser: 'افتحه في المتصفح',
   },
 } as const;
@@ -114,25 +114,45 @@ export function Download() {
   );
 
   const row = (p: Platform) => {
-    const href = LINKS_BY_PLATFORM[p];
+    const href = p === 'windows' ? null : LINKS_BY_PLATFORM[p];
+    const comingSoon = !href && (p === 'ios' || p === 'mac');
+    const tone = p === mine ? 'solid' : 'line';
     return (
-      <li key={p} className="dl-row" data-mine={p === mine || undefined} data-soon={!href || undefined}>
+      <li key={p} className="dl-row" data-mine={p === mine || undefined} data-soon={comingSoon || undefined}>
         <h2 className="display dl-name">
           <Icon mark={PLATFORM_MARK[p]} className="dl-mark-icon" />
           {w.names[p]}
+          {p !== 'windows' && <span className="dl-beta">{w.beta}</span>}
           {p === mine && <span className="dl-mine">{w.mine}</span>}
         </h2>
         <div className="dl-act">
-          {!href && <span className="dl-soon">{w.soon}</span>}
-          <p>{href ? w.ready[p] : w.waiting[p]}</p>
-          {href ? (
-            <LinkButton href={href} tone={p === mine ? 'solid' : 'line'} rel={p === 'web' ? undefined : 'noopener'} icon={<Icon mark={STORE_MARK[p]} className="btn-icon dl-btn-icon" />} className="dl-store">
-              {w.go[p]}
-            </LinkButton>
+          {p === 'windows' ? (
+            <>
+              <p>{w.windows}</p>
+              <div className="dl-choices">
+                {WINDOWS_DOWNLOADS.map(({ architecture, href }) => (
+                  <LinkButton key={architecture} href={href} tone={tone} className="dl-store"
+                    icon={<Icon mark={STORE_MARK.windows} className="btn-icon dl-btn-icon" />}>
+                    <span>{w.go.windows} <bdi>{architecture}</bdi></span>
+                    <span className="dl-beta">{w.beta}</span>
+                  </LinkButton>
+                ))}
+              </div>
+            </>
           ) : (
-            <LinkButton href={LINKS.app} tone={p === mine ? 'solid' : 'line'} icon={<Icon mark="globe" className="btn-icon dl-btn-icon" />}>
-              {w.browser}
-            </LinkButton>
+            <>
+              {comingSoon && <span className="dl-soon">{w.soon}</span>}
+              <p>{href ? w.ready[p] : w.waiting[p]}</p>
+              {href ? (
+                <LinkButton href={href} tone={tone} rel={p === 'web' ? undefined : 'noopener'} icon={<Icon mark={STORE_MARK[p]} className="btn-icon dl-btn-icon" />} className="dl-store">
+                  {w.go[p]}
+                </LinkButton>
+              ) : (
+                <LinkButton href={LINKS.app} tone={tone} icon={<Icon mark="globe" className="btn-icon dl-btn-icon" />}>
+                  {w.browser}
+                </LinkButton>
+              )}
+            </>
           )}
         </div>
       </li>
