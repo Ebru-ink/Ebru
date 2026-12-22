@@ -1,14 +1,12 @@
 <div align="center">
 
-<a href="https://ebru.ink"><img src=".github/assets/cover.webp" alt="ebru. Group work, in full color." width="100%" /></a>
+<a href="https://ebru.ink"><img src=".github/assets/cover.webp" alt="ebru" width="100%" /></a>
 
 <br />
 <br />
 
 <p>
-A quiet project board for student teams.<br />
-It shows who actually did what, checks work against the rubric,<br />
-and catches overload before anyone burns out.
+A group project board where finished tasks need actual proof, with rubric checking and workload warnings.
 </p>
 
 <p>
@@ -21,68 +19,48 @@ and catches overload before anyone burns out.
 <a href="https://kalem.ebru.ink"><b>Watch Kalem present</b></a>
 </p>
 
-<p>
-<a href="https://ebru.ink"><img src="https://img.shields.io/badge/website-ebru.ink-f4ece0?style=flat-square&labelColor=08080d" alt="Website: ebru.ink" /></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffb43a?style=flat-square&labelColor=08080d" alt="License: MIT" /></a>
-<a href="https://enzonic.com/cloud"><img src="https://img.shields.io/badge/powered%20by-Enzonic-b2ff00?style=flat-square&labelColor=08080d" alt="Powered by Enzonic" /></a>
-<a href="https://www.browserstack.com"><img src="https://img.shields.io/badge/tested%20with-BrowserStack-2a3df0?style=flat-square&labelColor=08080d" alt="Tested with BrowserStack" /></a>
-</p>
-
 </div>
 
 <br />
 
-## The idea
+> **Note:** ebru is currently invite-only beta and still a work in progress, so some features may change and there might be a few bugs.
 
-*Ebru* is the traditional art of marbling with drops of ink on water. Every drop moves the others, and every color stays visible instead of blending into gray mud.
+## What is ebru?
 
-Group projects should work the same way, though we all know how they usually go. Five people start a project together. By week two, one person is carrying half the board, someone else has quietly vanished, and nobody notices until the night before submission.
+ebru is a project board I built for team projects. On normal boards anyone can just mark a task as done without showing any real work, and it's pretty common for one person to get stuck doing too much while the rest of the team doesn't even notice until the last day.
 
-**ebru puts the whole team's work into one clear picture while there's still time to fix it.**
+Here, you attach actual proof to finished tasks so everyone can see what was really done, and the board warns you early if the workload is getting uneven. The name comes from Turkish water marbling (*ebru*), because every color stays visible on the water instead of blending into one mess :)
 
-## Why it matters
-
-- Across 23 student teams, the wider the gap between what people *claimed* they did and what was actually *on record*, the worse the project scored (Berrezueta-Guzman et al., 2025).
-- A review of 57 studies kept hitting the same wall: low and uneven participation is still the biggest headache in student group work (Donelan & Kear, 2024).
-
-## What ebru does
+## Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src=".github/assets/proof.webp" alt="FairProof: every bar fills only with proof" />
-      <p><b>FairProof.</b> A task stays empty until real work backs it up. Files, links, photos, difficulty, and delivery roll into a clear share, always with plain reasons behind the numbers.</p>
+      <img src=".github/assets/proof.webp" alt="FairProof" />
+      <p><b>FairProof:</b> Helps you see who actually did what by requiring proof on finished tasks (files, links, screenshots, etc.), taking difficulty and deadlines into account. Also, every number shows how it was calculated.</p>
     </td>
     <td width="50%" valign="top">
-      <img src=".github/assets/guard.webp" alt="FairGuard: the week, seen before it happens" />
-      <p><b>FairGuard.</b> Spots a heavy week before it blows up and suggests the smallest swap that helps. Nothing changes on the board unless a teammate says yes.</p>
+      <img src=".github/assets/guard.webp" alt="FairGuard" />
+      <p><b>FairGuard:</b> Shows you when a teammate has too much work in the same week and suggests moving a task to someone else with less load. Of course, nothing changes on the board unless they accept it.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src=".github/assets/rubric.webp" alt="Rubric check: the marks that already have evidence" />
-      <p><b>Rubric check.</b> Drop in your course rubric. ebru matches each criterion with the proof already on the board, so you see what's still missing before deadline night.</p>
+      <img src=".github/assets/rubric.webp" alt="Rubric check" />
+      <p><b>Rubric check:</b> You can upload your rubric file (or just paste it) to see which parts already have work done and what's still missing before submitting. Anything graded live like speaking/Q&amp;A is left empty.</p>
     </td>
     <td width="50%" valign="top">
-      <img src=".github/assets/kalem.webp" alt="Kalem, the squid who lives in the ink" />
-      <p><b>Kalem.</b> The little squid who lives in the ink. Ask it anything about your project and it answers from your actual tasks, rubric, and files, always explaining why.</p>
+      <img src=".github/assets/kalem.webp" alt="Kalem" />
+      <p><b>Kalem:</b> The 3D squid inside ebru. Ask it about the project and it checks your actual tasks and files to answer (it can also draft new tasks for you to confirm before adding them).</p>
     </td>
   </tr>
 </table>
 
-## What's in this repo
+## This repo
 
-This is the main site at **[ebru.ink](https://ebru.ink)** — walking through the problem, letting you play with the live engines on a sample team right in your browser, and linking to the Windows and Android apps at **[ebru.ink/download](https://ebru.ink/download)**.
+This repo holds the main website at **[ebru.ink](https://ebru.ink)** (interactive demos using a sample team called Team Atlas, plus the download and beta access pages).
 
-The full workspace board lives in **[Ebru-ink/Platform](https://github.com/Ebru-ink/Platform)**.
-
-## Made for every screen
-
-Works smoothly on phones, laptops, desktops, and projectors. The marbled ink renders live at its own pace and stays calm automatically if you prefer reduced motion.
-
-## Credits
-
-The live marbling math is inspired by Lu, Jaffer et al. (2012). Type uses Stack Sans (SIL Open Font License) and IBM Plex Sans Arabic. Team Atlas and its tasks are fictional sample data.
++ The actual workspace app is in **[Ebru-ink/Platform](https://github.com/Ebru-ink/Platform)** (live at **[app.ebru.ink](https://app.ebru.ink)**), and the Windows & Android beta apps are at **[ebru.ink/download](https://ebru.ink/download)**.
 
 <br />
 
@@ -92,13 +70,13 @@ The live marbling math is inspired by Lu, Jaffer et al. (2012). Type uses Stack 
 
 <a href="https://www.browserstack.com"><img src=".github/assets/browserstack.png" alt="BrowserStack" width="520" /></a>
 
-<p>Tested with BrowserStack, who sponsor the testing infrastructure for ebru.</p>
+<p>Tested with <a href="https://www.browserstack.com"><b>BrowserStack</b></a>.</p>
 
 <br />
 
 <a href="https://enzonic.com/cloud"><img src=".github/assets/powered-by-enzonic.svg" alt="Powered by Enzonic Cloud" width="224" /></a>
 
-<p>ebru's cloud infrastructure is sponsored and powered by <a href="https://enzonic.com/cloud"><b>Enzonic Cloud</b></a>.</p>
+<p>Hosted on <a href="https://enzonic.com/cloud"><b>Enzonic Cloud</b></a>.</p>
 
 </div>
 
