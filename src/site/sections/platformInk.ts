@@ -4,17 +4,14 @@ import { rng } from '../../ink/random.ts';
 import { leaveSheet, roomFor, takeSheet } from '../../ink/sheet.ts';
 
 export interface WindowBox {
-  /** Screen position and size in CSS pixels. */
+  // rect in css pixels
   x: number;
   y: number;
   w: number;
   h: number;
 }
 
-/**
- * One large picture behind the whole section. It is never shown directly: every device is a
- * window that copies the part it happens to be in front of, so moving a device moves the view.
- */
+// shared offscreen marble texture sampled by each device viewport
 export class SharedWater {
   private marble = takeSheet();
   private state: InkState;
@@ -43,10 +40,7 @@ export class SharedWater {
     });
   }
 
-  /**
-   * Draws the part of the picture behind each window, stacked into one sheet.
-   * Returns where each part starts, measured from the top of the sheet, or null while there is no ink yet.
-   */
+  // render window slices stacked in one sheet; returns top y offsets or null
   draw(windows: WindowBox[], screen: { w: number; h: number }, ratio: number, time: number): number[] | null {
     const s = this.state;
     s.warp[2] = Math.sin(time * 0.1) * 0.3;

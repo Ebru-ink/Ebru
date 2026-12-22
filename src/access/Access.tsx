@@ -84,15 +84,12 @@ function startingLang(): Lang {
     const saved = localStorage.getItem('ebru.lang');
     if (saved === 'en' || saved === 'ar') return saved;
   } catch {
-    // Private mode: the browser's language decides.
+    // fall back to browser language in private mode
   }
   return navigator.language.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 }
 
-/**
- * Asking to try ebru, for people without an invitation: name, email, school, team size and a sentence, sent to ebru's
- * admins. The button turns into a spinner until the server answers; problems appear right above it.
- */
+// early access request form
 export function Access() {
   const [lang, setLang] = useState<Lang>(startingLang);
   const w = WORDS[lang];
@@ -117,7 +114,7 @@ export function Access() {
     try {
       localStorage.setItem('ebru.lang', lang);
     } catch {
-      // The choice still holds until the page closes.
+      // ignore storage errors
     }
   }, [lang]);
 

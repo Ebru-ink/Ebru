@@ -1,19 +1,19 @@
-/** Answers our own users gave on the ask page. They stay in this browser; slide 6 reads them. */
+// local answers from the ask page, read by slide 6
 export interface Answer {
-  /** Somebody did less than the others. */
+  // someone did less work
   less: boolean;
-  /** Everybody expected the same workload. */
+  // same workload expected
   same: boolean;
-  /** The team could see who had too much before the last days. */
+  // overload visible before deadline
   seen: boolean;
   say: string;
   at: number;
 }
 
 const KEY = 'ebru-answers';
-/** The slide has room for twelve portraits. */
+// max 12 portraits on the slide
 export const MOST = 12;
-/** Fewer voices than this are not a finding yet. */
+// min responses before showing on slide
 export const ENOUGH = 5;
 
 const valid = (a: unknown): a is Answer => {
@@ -21,7 +21,7 @@ const valid = (a: unknown): a is Answer => {
   return !!v && typeof v.less === 'boolean' && typeof v.same === 'boolean' && typeof v.seen === 'boolean' && typeof v.at === 'number';
 };
 
-/** Reads a list from outside: unknown shapes are dropped, sentences are kept short. */
+// parses and sanitizes external answer json
 export function parseAnswers(text: string): Answer[] {
   try {
     const list: unknown = JSON.parse(text);
@@ -40,17 +40,17 @@ export function readAnswers(): Answer[] {
   }
 }
 
-/** Answers travel to the slides after the # of the address, so they never reach a server. */
+// encodes answers in the url hash so nothing hits a server
 const CARRIED = /^#(\d+(?:\.\d+)?)\/answers\/([\w-]+)$/;
 
-/** The address of a slide that brings these answers along. */
+// builds a slide url with base64url-encoded answers in the hash
 export function answersLink(slides: string, slide: number, list: Answer[]): string {
   let bin = '';
   for (const b of new TextEncoder().encode(JSON.stringify(list))) bin += String.fromCharCode(b);
   return `${slides}#${slide}/answers/${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 }
 
-/** Keeps the answers an address brought along, and takes them out of the address again. */
+// merges hash-carried answers into localstorage and cleans the url
 export function takeAnswersFromAddress() {
   const m = CARRIED.exec(location.hash);
   if (!m) return;
@@ -60,12 +60,12 @@ export function takeAnswersFromAddress() {
     const brought = parseAnswers(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     writeAnswers([...known, ...brought.filter((a) => !known.some((b) => b.at === a.at))]);
   } catch {
-    // A broken address changes nothing.
+    // ignore malformed hash payload
   }
   history.replaceState(null, '', `#${m[1]}`);
 }
 
-/** False when the browser keeps nothing. */
+// returns false if localstorage is unavailable
 export function writeAnswers(list: Answer[]): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(list.slice(0, MOST)));

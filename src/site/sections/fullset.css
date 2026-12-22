@@ -223,7 +223,7 @@
     padding: 92px var(--gutter) 88px;
   }
 
-  /* One long line does not fit a column: every print gets its own. */
+  /* switch from shared rope to per-card line on narrow screens */
   .rope {
     display: none;
   }

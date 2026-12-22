@@ -12,7 +12,7 @@ function dismissed(): boolean {
   }
 }
 
-/** Says why the pictures are softer when a computer draws them without its graphics card. */
+// banner shown when software rendering fallback is active
 export function SoftHint() {
   const [on, setOn] = useState(false);
   useEffect(() => onSoftware(() => setOn(!dismissed() && window.matchMedia('(pointer: fine)').matches)), []);
@@ -30,7 +30,7 @@ export function SoftHint() {
           try {
             sessionStorage.setItem(KEY, 'off');
           } catch {
-            // It only comes back with the next page.
+            // ignore storage errors
           }
         }}
       >

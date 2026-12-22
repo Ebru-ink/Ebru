@@ -5,15 +5,11 @@ import { reducedMotion } from '../ink/quality.ts';
 import { gsap } from '../site/motion.ts';
 
 export interface FloodHandle {
-  /**
-   * The next colour rises from the bottom behind a combed seam of `bands` (top band first, the
-   * last is the new colour), as the sections of the website meet. `covered` runs once the screen
-   * is all new colour; the screen behind is changed then, and the flood is gone without a seam.
-   */
+  // animates colored wave bands upward; invokes covered() once full screen is opaque
   run(bands: string[], covered: () => void): void;
 }
 
-/** Seconds from the first band at the bottom to a covered screen. */
+// wave rise duration in seconds
 const RISE = 0.78;
 const VEIN = '#f4ece0';
 
@@ -62,7 +58,7 @@ export const Flood = forwardRef<FloodHandle>(function Flood(_, handle) {
           }),
         );
       const draw = () => {
-        // The top of the seam travels from below the screen to above it.
+        // sweep wave top from below viewport to above it
         const top = h + seam * 0.2 - state.p * (h + seam * 1.25);
         const open = Math.min(1, state.p * 1.6);
         const amp = seam * 0.5 * (0.35 + 0.65 * open);
@@ -90,7 +86,7 @@ export const Flood = forwardRef<FloodHandle>(function Flood(_, handle) {
         if (!done && top + (n - 1) * seam * 0.16 + amp < 0) {
           done = true;
           running.current?.kill();
-          // The new screen is drawn behind the flood first; only then does the flood fade away.
+          // swap underlying screen before fading the canvas out
           covered();
           fade();
         }

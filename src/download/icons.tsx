@@ -1,4 +1,4 @@
-//brand marks from Simple Icons (CC0-1.0, simpleicons.org); the windows panes and the globe are drawn here
+// brand marks from simple icons (cc0-1.0, simpleicons.org); windows and globe are custom
 import type { Platform } from './platforms.ts';
 
 const PATHS = {
@@ -30,8 +30,8 @@ export function Icon({ mark, className }: { mark: Mark; className?: string }) {
   );
 }
 
-/** The platform's own mark, beside its name. */
+// icon shown next to each platform heading
 export const PLATFORM_MARK: Record<Platform, Mark> = { android: 'android', ios: 'apple', mac: 'apple', windows: 'windows', web: 'globe' };
 
-/** The mark on the button that gets it: the store it comes from, or the platform for a direct download. */
+// store or direct-download button icon
 export const STORE_MARK: Record<Platform, Mark> = { android: 'googleplay', ios: 'appstore', mac: 'apple', windows: 'windows', web: 'globe' };

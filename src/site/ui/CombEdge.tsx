@@ -6,20 +6,17 @@ import { gsap, scroll, ScrollTrigger } from '../motion.ts';
 import './combedge.css';
 
 interface Props {
-  /** Colour of the section above. Without it the seam lies over that section instead of after it. */
+  // top section bg color; omit to overlay previous section
   from?: string;
-  /** Ink bands from the top down; the last one is the colour of the section below. */
+  // top-to-bottom band colors ending with next section bg
   bands: string[];
   vein?: string;
-  /** Teeth of the comb across a 1440 px screen. */
+  // comb teeth count at 1440px width
   teeth?: number;
   className?: string;
 }
 
-/**
- * The seam between two sections: bands of ink dragged into each other by a comb.
- * It opens the section it belongs to; the pull deepens as the seam crosses the screen.
- */
+// scroll-reactive combed ink divider between sections
 export function CombEdge({ from, bands, vein = '#f4ece0', teeth = 11, className = '' }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -30,7 +27,7 @@ export function CombEdge({ from, bands, vein = '#f4ece0', teeth = 11, className 
     let visible = false;
     let lastKey = '';
     let lean = 0;
-    // Where the seam lies on the page; asking the browser every frame would make it lay out the page every frame.
+    // cache layout metrics to avoid per-frame reflows
     const box = { top: 0, width: 0, height: 0 };
     const measure = () => {
       const r = canvas.getBoundingClientRect();
@@ -42,7 +39,7 @@ export function CombEdge({ from, bands, vein = '#f4ece0', teeth = 11, className 
 
     const draw = (time: number) => {
       const vh = window.innerHeight;
-      // 0 when the seam appears at the bottom of the screen, 1 when it leaves at the top.
+      // viewport progress 0 (bottom) to 1 (top)
       const p = Math.min(1, Math.max(0, 1 - (box.top - scroll.y + box.height / 2) / (vh + box.height / 2)));
       lean += ((still ? 0 : scroll.velocity) - lean) * 0.12;
       const dpr = Math.min(window.devicePixelRatio || 1, lightDevice() ? 1.5 : 2);
@@ -68,7 +65,7 @@ export function CombEdge({ from, bands, vein = '#f4ece0', teeth = 11, className 
       const step = 3 * dpr;
       const drift = lean * 0.5 * dpr + (still ? 0 : Math.sin(time * 0.4) * 2 * dpr);
       for (let i = 0; i < n; i += 1) {
-        // Bands start stacked at the bottom and spread as the comb opens them.
+        // spread stacked bands as scroll progresses
         const rest = h * (0.97 - (n - 1 - i) * 0.045 * (0.4 + 0.6 * ease)) - amp * 0.55;
         const depth = amp * (1 - i * 0.07);
         const phase = 0.18 + i * 0.012;

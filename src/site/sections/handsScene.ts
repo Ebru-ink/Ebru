@@ -5,7 +5,7 @@ import { reducedMotion } from '../../ink/quality.ts';
 import type { InkFrame, InkScene } from '../../ink/useInk.ts';
 import { report } from '../data.ts';
 
-/** Order in which the five hands drop. */
+// drop sequence order
 export const ORDER = ['laila', 'omar', 'karim', 'nour', 'youssef'] as const;
 export type HandId = (typeof ORDER)[number];
 
@@ -13,7 +13,7 @@ const ROUNDS = [0.44, 0.33, 0.23];
 const OUTER = 0.43;
 const DARK = rgb('#17171f');
 
-/** Scroll positions of the story, 0..1. */
+// normalized scroll ranges for scene phases
 export const BEATS = {
   firstDrop: 0.14,
   lastDrop: 0.56,
@@ -24,12 +24,12 @@ export const BEATS = {
 export interface FallingDrop {
   who: HandId;
   ink: number;
-  /** Scroll position at which it touches the water. */
+  // scroll progress when drop lands
   at: number;
   r: number;
 }
 
-/** Fifteen drops: each person's area is their share of the proven work. */
+// 15 drops sized proportionally to each member's verified share
 export const FALLS: FallingDrop[] = ROUNDS.flatMap((weight, round) =>
   ORDER.map((who, i) => {
     const share = report.members.find((m) => m.member.id === who)!.share;
@@ -45,7 +45,7 @@ export const FALLS: FallingDrop[] = ROUNDS.flatMap((weight, round) =>
 
 export class HandsScene implements InkScene {
   progress = 0;
-  /** Where the picture ends up, in viewport fractions from the centre. */
+  // final resting offset from center in viewport fractions
   aim: [number, number] = [0.14, 0];
   focus: HandId | null = null;
   onHover: (who: HandId | null) => void = () => {};
@@ -106,13 +106,13 @@ export class HandsScene implements InkScene {
     const wob = (this.still ? 0 : 1) * (0.5 + 0.5 * pull);
     s.warp = [0.035 * wob + 0.02, 2.1, 0.2 * Math.sin(t * 0.14), 0.2 * Math.cos(t * 0.11)];
     const tall = aspect < 0.9;
-    // On a phone the flower moves up early and keeps the lower half for the words that follow.
+    // shift upward earlier on narrow viewports to leave room for text
     const move = tall ? smooth(span(p, 0.62, 0.8)) : settle;
     const zoom = tall ? lerp(1.5, 2.25, move) : lerp(1.16, 1.05, settle);
     s.scale = zoom;
     s.shift = [-this.aim[0] * aspect * zoom * move, -this.aim[1] * zoom * move];
 
-    // Reading: one person's ink stays lit, the others step back.
+    // dim non-focused member colors
     const keep = this.focus ?? this.hovered;
     const keepInk = keep ? C[MEMBER_INK[keep]] : -1;
     for (let c = 1; c <= 6; c += 1) {

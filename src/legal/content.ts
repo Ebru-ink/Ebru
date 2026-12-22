@@ -1,4 +1,4 @@
-/** The words of the privacy, terms and account deletion pages, in both languages. Facts here must match the product. */
+// en/ar copy for privacy, terms, and account deletion pages
 
 export type Lang = 'en' | 'ar';
 export type Doc = 'privacy' | 'terms' | 'delete-account';
@@ -98,7 +98,7 @@ export const WORDS: Record<Lang, Words> = {
       terms: {
         name: 'Terms',
         title: 'The rules for using ebru.',
-        lead: 'ebru began as a student project. These terms are short on purpose. Using ebru means you accept them.',
+        lead: 'These terms are short on purpose. Using ebru means you accept them.',
         sections: [
           {
             title: 'Who can use ebru',
@@ -244,7 +244,7 @@ export const WORDS: Record<Lang, Words> = {
       terms: {
         name: 'الشروط',
         title: 'قواعد استخدام ebru.',
-        lead: 'بدأ ebru مشروعًا طلابيًا، وهذه الشروط قصيرة عن قصد. استخدامك ebru يعني قبولك لها.',
+        lead: 'هذه الشروط قصيرة عن قصد. استخدامك ebru يعني قبولك لها.',
         sections: [
           {
             title: 'من يستخدم ebru',

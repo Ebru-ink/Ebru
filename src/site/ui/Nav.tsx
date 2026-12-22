@@ -29,16 +29,16 @@ export function Nav({ show }: { show: boolean }) {
     gsap.from(bar.current!.querySelectorAll('[data-in]'), { y: -40, opacity: 0, stagger: 0.06, duration: 1.1, delay: 0.5 });
   }, [show]);
 
-  // Hide on the way down, return on the way up, and follow the colour of the section underneath.
+  // auto-hide on downward scroll and sync theme with active section
   useEffect(() => {
     const el = bar.current!;
-    /** Every section that gives the bar a colour, measured once and again when the page changes. */
+    // cached section bounds and nav theme metadata
     let marks: { top: number; bottom: number; theme: string; under: string }[] = [];
     const measure = () => {
       const y = window.scrollY;
       marks = [...document.querySelectorAll<HTMLElement>('[data-nav]')].map((s) => {
         const box = s.getBoundingClientRect();
-        // The seam at the top of a section still shows the colour of the one above.
+        // delay theme switch until past the top comb seam
         const seam = s.querySelector<HTMLElement>(':scope > .comb-edge.is-flow')?.offsetHeight ?? 0;
         return { top: box.top + y + seam * 0.72, bottom: box.bottom + y, theme: s.dataset.nav!, under: s.dataset.under ?? getComputedStyle(s).backgroundColor };
       });

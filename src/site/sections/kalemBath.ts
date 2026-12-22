@@ -4,9 +4,9 @@ import { rng } from '../../ink/random.ts';
 import { reducedMotion } from '../../ink/quality.ts';
 import type { InkFrame, InkScene } from '../../ink/useInk.ts';
 
-/** The bath Kalem lives in. It swells while Kalem speaks. */
+// lower ink bath that reacts to kalem voice amplitude
 export class BathScene implements InkScene {
-  /** 0..1 */
+  // normalized amplitude 0..1
   voice = 0;
   private still = reducedMotion();
   private swell = 0;

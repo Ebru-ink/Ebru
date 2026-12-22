@@ -9,7 +9,7 @@ gsap.defaults({ ease: 'expo.out', duration: 1 });
 
 export { gsap, ScrollTrigger, SplitText };
 
-/** Where the page is, and its speed in viewport heights per second, smoothed. Drives everything that hangs or floats. */
+// smoothed scroll position and velocity (viewport heights per second)
 export const scroll = { y: 0, velocity: 0 };
 
 let lenis: Lenis | null = null;
@@ -40,7 +40,7 @@ export function startScroll(): () => void {
 }
 
 export function scrollTo(target: string | number, options: { duration?: number } = {}) {
-  // A section opens with a seam that still shows the colour of the one above: land past it.
+  // offset past the top comb seam when scrolling to a section
   const section = typeof target === 'string' ? document.querySelector(target) : null;
   const seam = section?.querySelector<HTMLElement>(':scope > .comb-edge.is-flow')?.offsetHeight ?? 0;
   const top = section ? section.getBoundingClientRect().top + window.scrollY + seam * 0.9 : Number(target);
@@ -48,10 +48,7 @@ export function scrollTo(target: string | number, options: { duration?: number }
   else window.scrollTo(0, top);
 }
 
-/**
- * Letters rise out of their line when the headline scrolls into view. The markup goes back to
- * plain text afterwards, so it wraps normally on resize.
- */
+// animate headline chars on scroll, then revert splittext for normal wrapping
 export function revealTitle(target: Element | null, trigger: Element | null, start = 'top 82%') {
   if (!target || !trigger || reducedMotion()) return;
   const split = new SplitText(target, { type: 'lines,chars', linesClass: 'mask-line', mask: 'lines' });
@@ -66,7 +63,7 @@ export function revealTitle(target: Element | null, trigger: Element | null, sta
   });
 }
 
-/** Supporting copy fades up behind the headline. */
+// fade up body copy on scroll
 export function revealCopy(targets: gsap.TweenTarget, trigger: Element | null, start = 'top 78%', delay = 0.2) {
   if (!trigger || reducedMotion()) return;
   gsap.from(targets, { y: 28, opacity: 0, stagger: 0.1, duration: 1, delay, clearProps: 'transform,opacity', scrollTrigger: { trigger, start, once: true } });

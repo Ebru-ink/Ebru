@@ -7,16 +7,16 @@ import type { InkFrame, InkScene } from '../../ink/useInk.ts';
 import { dropStory, type DropStory } from '../data.ts';
 
 interface Falling extends Drop {
-  /** Final radius. */
+  // target radius
   size: number;
-  /** When it falls, in seconds on the hero clock. */
+  // spawn time in seconds
   at: number;
-  /** When it starts to dry up again (drops added on the way). */
+  // fade-out start time for temporary drops
   until?: number;
   story: DropStory | null;
 }
 
-/** The current of ink that enters from the right: the approved composition, oldest drop first. */
+// initial drop layout ordered oldest first
 function compose(): { x: number; y: number; r: number; c: number }[] {
   const out: { x: number; y: number; r: number; c: number }[] = [];
   const ring = (x: number, y: number, r: number, cols: number[], k: number) => {
@@ -50,7 +50,7 @@ function compose(): { x: number; y: number; r: number; c: number }[] {
   return out;
 }
 
-/** The opening: drops fall one after another on the same spot until black water clears them away. */
+// intro drop color sequence
 const OPENING = [C.blue, C.bone, C.verm, C.saff, C.bone, C.teal, C.pink, C.blue, C.bone, C.verm];
 const OPENING_STEP = 0.13;
 const OPENING_END = 0.2 + OPENING.length * OPENING_STEP;
@@ -59,12 +59,12 @@ const CLICK_INKS = [C.verm, C.pink, C.saff, C.blue, C.teal];
 const MAX_EXTRA = 26;
 
 export class HeroScene implements InkScene {
-  /** 0 at rest, 1 when the ink has covered the whole screen. */
+  // scroll progress 0..1
   progress = 0;
-  /** Called when the drop under the pointer changes. */
+  // fires when hovered drop changes
   onRead: (story: DropStory | null, x: number, y: number) => void = () => {};
   onDrop: (size: number) => void = () => {};
-  /** Called once the opening has cleared and the pour begins. */
+  // fires once intro completes
   onPour: () => void = () => {};
 
   private clock = 0;
@@ -102,14 +102,14 @@ export class HeroScene implements InkScene {
     return dropStory(color, n);
   }
 
-  /** Start, with or without the opening flower. */
+  // start scene, optionally skipping intro
   begin(opening: boolean) {
     if (this.phase !== 'wait') return;
     this.phase = opening && !this.still ? 'opening' : 'pour';
     if (this.phase === 'pour') this.onPour();
   }
 
-  /** Straight to the page, when the opening cannot be shown. */
+  // force-skip intro
   skip() {
     if (this.phase === 'pour') return;
     this.phase = 'pour';
@@ -202,9 +202,9 @@ export class HeroScene implements InkScene {
     const s = this.state;
     const p = smooth(this.progress);
 
-    // Framing: the ink sits right of the headline, under it on narrow screens, and fills the view as you scroll.
+    // adjust framing by aspect ratio and scroll progress
     const narrow = clamp((1.25 - aspect) / 0.75);
-    // On a phone the words take the top of the screen, so the ink starts below the buttons.
+    // push composition lower on narrow mobile viewports
     const phone = clamp((0.75 - aspect) / 0.25);
     const scale0 = lerp(1, 1.16, narrow);
     const sx = lerp(-0.05, 0.5, narrow);
@@ -212,7 +212,7 @@ export class HeroScene implements InkScene {
     s.scale = lerp(scale0, scale0 * 0.8, p);
     s.shift = [lerp(sx, 0.36, p), lerp(sy, -0.06, p)];
 
-    // Drops grow in the order they fell; each one pushes everything before it.
+    // update base and extra drop radii
     const breathe = this.still ? 0 : 1;
     const live: Drop[] = [];
     for (let i = 0; i < this.base.length; i += 1) {
@@ -228,7 +228,7 @@ export class HeroScene implements InkScene {
       d.r = d.size * grow * dry;
       if (d.r > 0) live.push(d);
     }
-    // Flooding: the stones swell until no water is left.
+    // expand background drops to cover viewport on scroll
     if (p > 0) {
       const swell = span(this.progress, 0.12, 0.95);
       live.unshift(
@@ -242,7 +242,7 @@ export class HeroScene implements InkScene {
     }
     s.drops = live;
 
-    // Two slow vortices stir the pour once the first stones are down, then keep breathing.
+    // ambient vortex swirl
     const turn = this.still ? 1 : smooth(span(t, 0.9, 3.6));
     const sway = breathe * Math.sin(t * 0.33);
     s.vortices = [
@@ -253,7 +253,7 @@ export class HeroScene implements InkScene {
     s.comb = [0.16 * smooth(span(this.progress, 0.1, 0.8)), 0.16, 0.5, 0];
     s.grain = 0.024;
 
-    // Stirring
+    // pointer stir
     const unit = s.scale / h;
     const ix = (this.pointer.x * ratio - w / 2) * unit + s.shift[0];
     const iy = -(this.pointer.y * ratio - h / 2) * unit + s.shift[1];
@@ -264,7 +264,7 @@ export class HeroScene implements InkScene {
     this.stir.step(dt);
     s.strokes = this.stir.strokes;
 
-    // Reading the drop under the pointer, a few times a second.
+    // throttled hit-testing for tooltip and click drops
     this.wantPick -= dt;
     if ((this.pendingDrop || (this.pointer.inside && this.wantPick <= 0)) && p < 0.4) {
       this.wantPick = 0.07;
@@ -284,7 +284,7 @@ export class HeroScene implements InkScene {
       this.pendingDrop = false;
       this.landing = null;
     }
-    // A quiet rain keeps the picture alive while nobody touches it.
+    // spawn occasional ambient drops while idle
     if (!this.still && this.phase === 'pour' && p === 0 && this.clock > this.nextRain) {
       this.nextRain = this.clock + 2.6 + this.rain() * 2.2;
       const a = this.rain();

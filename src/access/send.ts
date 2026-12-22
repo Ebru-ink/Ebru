@@ -1,4 +1,4 @@
-/** Sends an access request. The API checks each field and keeps one open request per email. */
+// posts an access request (one open request per email)
 import { BACKEND } from '../links.ts';
 
 export interface AccessRequest {
@@ -8,13 +8,13 @@ export interface AccessRequest {
   team: number;
   why: string;
   lang: 'en' | 'ar';
-  /** Stays empty: people never see it; scripts fill it in. */
+  // honeypot field
   website: string;
-  /** When the form was drawn, in Unix milliseconds. */
+  // form render timestamp in ms
   shown: number;
 }
 
-/** Waits at most this long for the server before the person is told to try again. */
+// request timeout in ms
 const PATIENCE = 20000;
 
 export class SendError extends Error {

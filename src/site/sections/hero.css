@@ -59,7 +59,7 @@
   background: linear-gradient(rgb(8 8 13 / 96%) 66%, rgb(8 8 13 / 0%));
 }
 
-/* Shown once the opening has cleared. The shade waits too, or it darkens the top of the opening's flower. */
+/* hidden until intro finishes so gradient does not darken opening animation */
 .hero-copy,
 .hero-def,
 .hero-hint,
@@ -165,7 +165,7 @@
   pointer-events: none;
 }
 
-/* Reading a drop */
+/* hover tooltip */
 .reader {
   position: absolute;
   z-index: 4;
@@ -250,7 +250,7 @@
     display: none;
   }
 
-  /* Whatever the ink does, the words keep a quiet night behind them. */
+  /* top gradient behind headline on mobile */
   .hero-shade {
     display: block;
   }

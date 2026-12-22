@@ -80,7 +80,7 @@
   height: 100%;
 }
 
-/* Dark water standing above the ink in every window. */
+/* dark cover masking unfilled portion of each digit */
 .rubric-water {
   position: absolute;
   overflow: hidden;

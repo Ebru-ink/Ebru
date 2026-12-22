@@ -1,7 +1,7 @@
 import { HEX, MEMBER_INK, onInk, type InkName } from '../brand/palette.ts';
 import { team } from '../data/atlas.ts';
 
-/** A person as the interface draws them: their ink, and a portrait. */
+// ui representation of a team member
 export interface Person {
   id: string;
   name: string;
@@ -13,10 +13,10 @@ export interface Person {
   portrait: string;
 }
 
-/** Portraits are paper collages of nobody in particular. */
+// stock cameo portrait ids for demo members
 const CAMEO: Record<string, number> = { laila: 3, omar: 4, nour: 11, youssef: 1, karim: 12 };
 
-/** The sample team. The open workspace's people are in the store (usePeople). */
+// sample team (live members come from the store)
 export const demoPeople: Person[] = team.members.map((m) => ({
   id: m.id,
   name: m.name,
@@ -28,5 +28,4 @@ export const demoPeople: Person[] = team.members.map((m) => ({
   portrait: `./ebru/show/cameo-${CAMEO[m.id]}.webp`,
 }));
 
-/** Finds a person in a list. */
 export const personIn = (people: Person[], id: string | undefined): Person | undefined => people.find((p) => p.id === id);

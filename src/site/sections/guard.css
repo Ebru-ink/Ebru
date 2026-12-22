@@ -39,7 +39,7 @@
   padding-bottom: 0.4em;
 }
 
-/* The row is as tall as the screen leaves, never as tall as its content */
+/* constrain board grid to remaining viewport height */
 .guard-board {
   flex: 1;
   min-height: 0;
@@ -260,7 +260,7 @@
   transform: scale(1);
 }
 
-/* A laptop window: everything has to stand in one screen */
+/* compact desktop layout for shorter viewports */
 @media (min-width: 861px) and (max-height: 900px) {
   .guard-pin {
     min-height: 0;
@@ -344,7 +344,7 @@
   }
 }
 
-/* A very short one: the reasons give way to the picture */
+/* hide card descriptions on very short screens */
 @media (min-width: 861px) and (max-height: 600px) {
   .guard-lead {
     font-size: 14px;

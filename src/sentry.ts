@@ -4,7 +4,7 @@ const DSN = 'https://32cbecd6ec5b9bdad6fe4f3109a2f4ec@o4512516857069568.ingest.d
 
 const scrub = (text: string) => text.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]').replace(/\d{6,}/g, '[number]');
 
-/** Only init is imported, so the chunk carries the error handlers and nothing else. */
+// import only init to keep the bundle minimal
 export function start(page: string): void {
   init({
     dsn: DSN,

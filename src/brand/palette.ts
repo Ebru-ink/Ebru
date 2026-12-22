@@ -1,6 +1,6 @@
 import type { RGB } from '../ink/Marble.ts';
 
-/** The five inks, the paper and the water. Every colour in the product comes from here. */
+// core brand palette
 export const HEX = {
   ink: '#08080d',
   blue: '#2a3df0',
@@ -24,13 +24,13 @@ export function mix(a: RGB, b: RGB, t: number): RGB {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-/** Ink on dark water: index 0 water, 1–6 inks, 7 vein. */
+// dark background palette: 0 bg, 1-6 inks, 7 vein
 export const ON_WATER: RGB[] = [HEX.ink, HEX.blue, HEX.verm, HEX.saff, HEX.pink, HEX.teal, HEX.bone, HEX.bone].map(rgb);
 
-/** Ink printed on bone paper. */
+// light background palette
 export const ON_PAPER: RGB[] = [HEX.bone, HEX.blue, HEX.verm, HEX.saff, HEX.pink, HEX.teal, '#14141c', HEX.bone].map(rgb);
 
-/** Where each ink goes when it is laid on thick: a deeper hue, never a muddy grey. */
+// darker shade targets for each ink
 const DEEP: Record<string, string> = {
   [HEX.blue]: '#111a8c',
   [HEX.verm]: '#a81d12',
@@ -39,7 +39,7 @@ const DEEP: Record<string, string> = {
   [HEX.teal]: '#065a52',
 };
 
-/** One ink in its own tints and shades, for a member's bar, jar or sleeve. */
+// generates an 8-stop tint/shade ramp from a base ink
 export function tints(hex: string): RGB[] {
   const base = rgb(hex);
   const white: RGB = [1, 1, 1];
@@ -47,7 +47,7 @@ export function tints(hex: string): RGB[] {
   return [base, mix(base, white, 0.26), mix(base, deep, 0.5), base, mix(base, white, 0.5), deep, base, mix(base, white, 0.8)];
 }
 
-/** Which ink each member of the sample team paints with. */
+// ink assignments for demo team members
 export const MEMBER_INK: Record<string, InkName> = {
   laila: 'blue',
   omar: 'verm',
@@ -60,7 +60,7 @@ export function memberHex(id: string): string {
   return HEX[MEMBER_INK[id] ?? 'bone'];
 }
 
-/** Text colour that stays readable on a given ink. */
+// contrasting foreground color for a given ink
 export function onInk(name: InkName): string {
   return name === 'blue' || name === 'teal' || name === 'ink' ? HEX.bone : HEX.ink;
 }

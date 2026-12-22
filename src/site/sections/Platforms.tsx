@@ -22,13 +22,13 @@ const person = (id: string | undefined) => personIn(demoPeople, id);
 const WEEK = weekOf(team, demoPeople, tasks);
 const NEXT = nextUp(tasks, null).slice(0, 4);
 const MOVE = plan.suggestions[0];
-/** The week after the first move. */
+// weekly snapshot after applying the first suggestion
 const FIRST = weekOf(team, demoPeople, applySuggestion(tasks, MOVE));
 const load = (w: typeof WEEK, id: string) => `${Math.round(w.loads.find((l) => l.id === id)!.ratio * 100)}%`;
 const NOUR = tasks.filter((t) => t.status !== 'done' && t.status !== 'backlog' && t.assignees.some((a) => a.member === 'nour')).slice(0, 3);
 const byShare = [...report.members].sort((a, b) => b.share - a.share);
 
-/** The dashboard: one sentence, five rings, one decision, and what comes next. */
+// desktop dashboard mockup
 function Laptop({ papers }: { papers: Record<string, string> }) {
   const [from, to] = [person(MOVE.from)!, person(MOVE.to)!];
   return (
@@ -147,18 +147,18 @@ function Tablet() {
   );
 }
 
-/** The laptop, phone and tablet over one shared water, drifting as the page scrolls. The website and the download page use it. */
+// shared device showcase used on landing and download pages
 export function Devices() {
   const stage = useRef<HTMLDivElement>(null);
   const [close, setClose] = useState(false);
   const papers = usePapers(demoPeople, close);
 
-  // Every device copies the part of the shared picture it is in front of.
+  // render shared marble shader and blit slices into each device canvas
   useEffect(() => {
     const host = stage.current!;
     const still = reducedMotion();
     const windows = [...host.querySelectorAll<HTMLCanvasElement>('canvas[data-window]')].map((c) => ({ c, ctx: c.getContext('2d')!, device: c.closest<HTMLElement>('.device')!, zoom: 1 }));
-    // The interfaces are laid out at 1:1 and zoomed to the size of their device.
+    // compute css zoom scale per device mockup
     const fit = () => {
       for (const w of windows) {
         w.zoom = w.device.offsetWidth / Number(w.device.dataset.wide);
@@ -193,7 +193,7 @@ export function Devices() {
       const ratio = Math.min(pixelRatio(), 1.5);
       const w = window.innerWidth;
       const h = window.innerHeight;
-      // Tilted devices are sampled from their bounding box; the tilt is only a few degrees.
+      // approximate viewport rects for slightly rotated devices
       const boxes = windows.map(({ c, zoom }) => {
         const r = c.getBoundingClientRect();
         return { x: r.left + (r.width - c.offsetWidth * zoom) / 2, y: r.top + (r.height - c.offsetHeight * zoom) / 2, w: c.offsetWidth * zoom, h: c.offsetHeight * zoom };

@@ -8,13 +8,10 @@ import { plop } from './sound.ts';
 const W = 620;
 const H = 320;
 
-/**
- * Now and then a long arm rises over the bottom edge of the page, feels around and slips back.
- * Reach for it and it is gone. Its owner is introduced properly further down.
- */
+// periodic ambient squid arm peek along bottom edge of hero
 export function ArmPeek({ active }: { active: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  // Once the reader is far away the animal is let go; a new one comes if they return.
+  // remount key to dispose squid when scrolled far past hero
   const [life, setLife] = useState(0);
 
   useEffect(() => {
@@ -36,7 +33,7 @@ export function ArmPeek({ active }: { active: boolean }) {
           if (gone) return;
           squid = new Animal(canvas, 1.02);
           squid.stage(W, H);
-          // Head down, so only arms come over the edge.
+          // orient head below canvas so only arms appear
           squid.roll = Math.PI;
           squid.yaw = 0.2;
           squid.place(W / 2, deep);
@@ -67,7 +64,7 @@ export function ArmPeek({ active }: { active: boolean }) {
         wait -= dt;
         if (wait < 4) wake();
         if (wait < 0 && squid?.awake) out = 0.001;
-        // Nothing to draw while it is all the way down.
+        // skip rendering while fully offscreen
         else if (!squid || squid.y > deep - 4) return;
       }
       if (!squid?.awake) return;

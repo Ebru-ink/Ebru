@@ -2,22 +2,19 @@ import { tasks } from '../../data/atlas.ts';
 import { checkRubric, SAMPLE_RUBRIC } from '../../engine/rubric.ts';
 import { plan } from '../data.ts';
 
-/**
- * The real rubric of this midterm (30 marks), checked against the fictional Team Atlas by the same
- * engine the board uses. Marks that people award on the day are never estimated.
- */
+// sample rubric (30 marks) evaluated against fictional team atlas; live marks stay unchecked
 export interface Criterion {
   id: string;
   name: string;
   marks: number;
-  /** Marks awarded live by the examiners; nothing to check beforehand. */
+  // marks awarded live rather than from board evidence
   live: number;
-  /** Share of the checkable marks that has evidence on the board. */
+  // fraction of checkable marks with evidence
   cover: number;
   asks: string;
   found: string[];
   missing: string | null;
-  /** The task that would close the gap, and how much of it. */
+  // suggested task to close the gap and its coverage gain
   task?: { title: string; gain: number };
 }
 
@@ -43,6 +40,6 @@ export const TOTAL = CRITERIA.reduce((s, c) => s + c.marks, 0);
 export const LIVE = CRITERIA.reduce((s, c) => s + c.live, 0);
 export const CHECKABLE = TOTAL - LIVE;
 
-/** The teammate with the most room in the project, straight from the forecast. */
+// lowest-load teammate from rebalance forecast
 const calm = [...plan.before.members].sort((a, b) => a.load - b.load)[0];
 export const HELPER = { id: calm.member.id, first: calm.member.first, load: Math.round(calm.load * 100) };

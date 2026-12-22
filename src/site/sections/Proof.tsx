@@ -41,7 +41,7 @@ interface Reading {
   x: number;
 }
 
-/** A number that rolls to its new value. */
+// animated numeric counter
 function Roll({ value, digits = 1 }: { value: number; digits?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef({ v: value });
@@ -89,7 +89,7 @@ export function Proof() {
   const goals = useRef<number[]>([]);
   goals.current = rows.map((m) => m.vcs / longest);
 
-  // One ink context paints all five bars and the lens.
+  // shared webgl renderer for all progress bars and magnifier lens
   useEffect(() => {
     const el = root.current!;
     const still = reducedMotion();
@@ -141,7 +141,7 @@ export function Proof() {
         if (still) {
           fills[i] = goal;
         } else {
-          // A heavy liquid: a soft spring with a little overshoot.
+          // spring-damped bar fill
           const a = 34 * (goal - fills[i]) - 9.4 * speeds[i];
           speeds[i] += a * dt;
           fills[i] = Math.max(0, fills[i] + speeds[i] * dt);
@@ -179,7 +179,7 @@ export function Proof() {
     { scope: root },
   );
 
-  // The magnifier follows the pointer over a bar and reads the piece underneath.
+  // smooth pointer tracking for the magnifier lens
   const move = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
   useEffect(() => {
     move.current = {
@@ -375,7 +375,7 @@ export function Proof() {
   );
 }
 
-/** Where one proven piece ends and the next begins. */
+// cumulative divider offsets between verified tasks
 function marks(lines: ContributionLine[]): number[] {
   const out: number[] = [];
   let sum = 0;
@@ -387,7 +387,7 @@ function marks(lines: ContributionLine[]): number[] {
   return out.slice(0, -1);
 }
 
-/** The piece of work under a position on the bar; past the proven part, the open claims. */
+// find task segment at given horizontal score position
 function lineAt(lines: ContributionLine[], at: number): ContributionLine | null {
   let sum = 0;
   for (const l of lines) {

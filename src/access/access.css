@@ -1,4 +1,4 @@
-/* asking to try ebru: the words and what happens next on one side, the form in a card on the other */
+/* early access page layout */
 
 .ac {
   min-height: 100svh;
@@ -139,7 +139,7 @@
   line-height: 1.5;
 }
 
-/* the thread between the numbers */
+/* vertical connector between steps */
 .ac-steps li:not(:last-child)::before {
   content: '';
   position: absolute;
@@ -320,7 +320,7 @@
   outline-offset: 2px;
 }
 
-/* hidden from people; a script that fills it in is told what a person would be told, and nothing is kept */
+/* honeypot field for bots */
 .ac-trap {
   position: absolute;
   width: 1px;

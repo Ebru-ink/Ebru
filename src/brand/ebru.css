@@ -39,14 +39,13 @@ html {
   scrollbar-color: rgb(244 236 224 / 26%) var(--ink);
 }
 
-/* Every scrollbar in ebru: thin and round, drawn in the ink of the surface it scrolls (its text colour), on no track.
-   Surfaces that need another tone set scrollbar-color themselves. */
+/* thin scrollbars using current surface text color on a transparent track */
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
 }
 
-/* Browsers without scrollbar-color (older Safari) get the same look through the WebKit parts. */
+/* webkit fallback for browsers without scrollbar-color */
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
     width: 10px;

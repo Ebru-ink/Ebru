@@ -45,7 +45,7 @@
   stroke-width: 15;
 }
 
-/* What does not fit into the ring any more */
+/* overflow arc past 100% */
 .ring-more {
   stroke: var(--c);
   stroke-width: 8.5;

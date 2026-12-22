@@ -9,7 +9,7 @@ const QUESTIONS = [
 ] as const;
 
 type Draft = Pick<Answer, 'less' | 'same' | 'seen'>;
-/** Home, the three questions, and one sentence at the end. */
+// home, question index 0-2, or final comment step
 type Screen = 'home' | 0 | 1 | 2 | 'say';
 
 const EMPTY: Draft = { less: false, same: false, seen: false };

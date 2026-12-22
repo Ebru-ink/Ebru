@@ -20,7 +20,7 @@ export function Manifesto() {
       const q = gsap.utils.selector(root);
       new SplitText(q('.manifesto-text'), { type: 'words', wordsClass: 'word', ignore: '.chip' });
       if (reducedMotion()) return;
-      // The sheet is laid on the ink: it arrives slightly turned and settles flat.
+      // straighten tilted sheet as it scrolls into view
       gsap.fromTo(
         q('.sheet'),
         { rotate: -3.2, yPercent: 4, transformOrigin: '20% 0%' },

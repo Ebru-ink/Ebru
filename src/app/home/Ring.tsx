@@ -1,22 +1,22 @@
 import type { Person } from '../people.ts';
 import './ring.css';
 
-/** The person comes in whole, so the ring needs no store: the public site draws it for the sample team too. */
+// takes person directly so marketing pages can reuse it without store state
 interface Props {
   person: Person;
-  /** 1 is all that one person can carry. */
+  // 1.0 = even share
   ratio: number;
-  /** Printed marbling; plain colour until it has dried. */
+  // marbling texture data url, falls back to solid fill
   paper: string | null;
 }
 
-/** Ellipses that begin at twelve o'clock. */
+// ellipse path starting at 12 o'clock
 const oval = (rx: number, ry: number) => `M64 ${80 - ry}a${rx} ${ry} 0 0 1 0 ${ry * 2}a${rx} ${ry} 0 0 1 0 ${-ry * 2}`;
 const MAIN = oval(54, 70);
 const RIM = oval(61.8, 77.8);
 const MORE = oval(68, 84);
 
-/** A portrait in a ring of white paper. The ring fills with ink, and what does not fit lies outside it. */
+// avatar with load progress ring and overflow arc
 export function Ring({ person: p, ratio, paper }: Props) {
   const id = p.id;
   const percent = Math.round(ratio * 100);

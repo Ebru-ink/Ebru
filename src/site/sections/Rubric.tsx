@@ -27,7 +27,7 @@ export function Rubric() {
   const [landed, setLanded] = useState(reducedMotion());
   const [box, setBox] = useState({ w: 0, h: 0, rows: 1 });
 
-  // The numerals are cut at the exact size of the sheet.
+  // track window grid dimensions for svg digit masks
   useLayoutEffect(() => {
     const el = windows.current!;
     const measure = () => {
@@ -50,7 +50,7 @@ export function Rubric() {
         const ch = box.h / box.rows;
         const x = cw * (i - row * per);
         const y = row * ch;
-        // Each numeral fills its cell: as tall as the sheet allows, never wider than 88% of the column.
+        // scale digit path to fit cell height and column width
         const digit = DIGITS[String(c.marks)];
         const k = Math.min((ch * 0.9) / 1046, (cw * (box.rows > 1 ? 0.78 : 0.88)) / WIDEST);
         return { c, x, y, w: cw, h: ch, k, d: digit.d, at: `translate(${x + (cw - digit.w * k) / 2} ${y + ch / 2 - 500 * k}) scale(${k})`, top: ch / 2 - 523 * k, tall: 1046 * k };
@@ -76,7 +76,7 @@ export function Rubric() {
       revealTitle(q('.rubric-title')[0], q('.rubric-head')[0]);
       revealCopy(q('.rubric-head .lead'), q('.rubric-head')[0]);
 
-      // Two hands lower the sheet onto the bath, let go and leave.
+      // lower rubric sheet on scroll, then move hands offscreen
       const sheet = q('.rubric-sheet');
       gsap
         .timeline({ scrollTrigger: { trigger: q('.rubric-drop'), start: 'top 96%', end: 'top 34%', scrub: 0.5 } })
@@ -116,7 +116,7 @@ export function Rubric() {
                   <path d="M2.5 1h8l4.5 4.5V17a2 2 0 0 1-2 2H2.5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" strokeWidth="1.6" />
                   <path d="M10 1v5h5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 </svg>
-                Midterm rubric, {CRITERIA.length} criteria, {TOTAL} marks
+                Sample rubric, {CRITERIA.length} criteria, {TOTAL} marks
               </span>
               <span className="rubric-count">
                 <b>{found.toFixed(1)}</b> of {CHECKABLE} checkable marks have evidence
@@ -236,7 +236,7 @@ export function Rubric() {
           </div>
         </div>
         <p className="rubric-note">
-          This is the real rubric of our midterm, checked against a fictional team. {LIVE} of the {TOTAL} marks are awarded by people on the day, so ebru leaves them empty.
+          This is a sample rubric checked against a fictional team. {LIVE} of the {TOTAL} marks are awarded live by people, so ebru leaves them empty.
         </p>
       </div>
     </section>

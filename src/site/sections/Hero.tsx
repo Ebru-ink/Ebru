@@ -14,7 +14,7 @@ import { LINKS } from '../../links.ts';
 
 const SEEN = 'ebru.opening';
 
-/** The opening plays once per visit and only when the page starts at the top. */
+// play intro once per session when starting at top
 function shouldOpen(): boolean {
   if (reducedMotion() || window.scrollY > 40 || location.hash.length > 1) return false;
   try {
@@ -37,7 +37,7 @@ export function Hero({ onPour }: { onPour: () => void }) {
     const el = reader.current!;
     const x = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
     const y = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
-    // The label that travels with the pointer and says whose drop this is.
+    // pointer-following tooltip for hovered drops
     s.onRead = (story, px, py) => {
       x(px);
       y(py);
@@ -60,7 +60,7 @@ export function Hero({ onPour }: { onPour: () => void }) {
       setPoured(true);
       onPour();
     };
-    // Wait for the fonts so the headline never reflows mid-reveal, but not for long.
+    // wait briefly for fonts before starting intro
     const fonts = Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1200))]);
     void fonts.then(() => {
       if (stale) return;
@@ -68,13 +68,13 @@ export function Hero({ onPour }: { onPour: () => void }) {
         try {
           sessionStorage.setItem(SEEN, '1');
         } catch {
-          // Private mode: the opening simply plays again next time.
+          // ignore storage errors in private mode
         }
         holdScroll(true);
         gsap.set(word.current, { autoAlpha: 1 });
         gsap.fromTo(word.current!.firstElementChild, { yPercent: 130 }, { yPercent: 0, duration: 0.8, ease: 'expo.out' });
         gsap.delayedCall(0.6, () => s.begin(true));
-        // Whatever happens to the film, nobody is kept waiting for the page.
+        // fallback timeout in case intro stalls
         patience = window.setTimeout(() => s.skip(), 9000);
       } else {
         s.begin(false);
@@ -102,7 +102,7 @@ export function Hero({ onPour }: { onPour: () => void }) {
           .from(q('.hero-sub'), { y: 26, opacity: 0, duration: 1.1 }, 0.7)
           .from(q('.hero-row > *'), { y: 22, opacity: 0, stagger: 0.09, duration: 1 }, 0.85)
           .from(q('.hero-def, .hero-hint'), { y: 18, opacity: 0, stagger: 0.12, duration: 1 }, 1.15)
-          // The hint has been read by now; the edge belongs to somebody else.
+          // fade out hint after initial delay
           .to(q('.hero-hint'), { autoAlpha: 0, duration: 0.8 }, 8);
       }
       ScrollTrigger.create({
@@ -119,7 +119,7 @@ export function Hero({ onPour }: { onPour: () => void }) {
           split.masks,
           { x: 0 },
           {
-            // Far enough that not a letter is left behind, on any screen.
+            // shift lines fully offscreen left on scroll
             x: (i: number, el: Element) => -(el.getBoundingClientRect().right + window.innerWidth * (i === 0 ? 0.06 : 0.2)),
             rotate: (i) => (i === 0 ? -5 : 4),
             ease: 'power2.in',
@@ -140,7 +140,7 @@ export function Hero({ onPour }: { onPour: () => void }) {
           </div>
         </div>
         <canvas className="hero-ink" ref={canvas} aria-hidden="true" />
-        {/* The shade comes in with the words; its inner layer leaves with them on scroll. */}
+        {/* top readability gradient; inner element fades on scroll */}
         <div className="hero-shade" aria-hidden="true">
           <i className="hero-fade" />
         </div>

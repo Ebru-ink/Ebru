@@ -205,7 +205,7 @@
   white-space: nowrap;
 }
 
-/* Bars */
+/* contribution bars */
 .proof-bars {
   position: relative;
 }
@@ -357,7 +357,7 @@
   color: #7c756a;
 }
 
-/* Magnifier */
+/* hover magnifier lens */
 .lens {
   position: absolute;
   z-index: 8;

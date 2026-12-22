@@ -1,15 +1,15 @@
-/** Sends one finished anonymous survey to the public submission route. */
+// posts anonymous survey answers to the public endpoint
 import { BACKEND } from '../links.ts';
 
 export type Row = Record<string, string | number | boolean | string[]>;
 
-/** Waits this long for the API before the student is told to try again. */
+// request timeout in ms
 const PATIENCE = 15000;
 
 export class SendError extends Error {
   constructor(
     message: string,
-    /** True when trying again can help (no connection, a busy server); false when the answer itself was refused. */
+    // true for transient errors (network/429/5xx), false for rejected payloads
     readonly retry: boolean,
   ) {
     super(message);

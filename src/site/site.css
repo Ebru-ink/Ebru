@@ -40,13 +40,13 @@ footer {
   text-wrap: pretty;
 }
 
-/* Lines revealed by SplitText slide out of their own mask. */
+/* allow room for descenders inside splittext line masks */
 .mask-line-mask {
   padding-block: 0.08em 0.16em;
   margin-block: -0.08em -0.16em;
 }
 
-/* Buttons */
+/* buttons */
 .btn {
   --dx: 50%;
   --dy: 50%;
@@ -131,7 +131,7 @@ footer {
   border-radius: 13px;
 }
 
-/* while a button waits for the server it keeps its size and turns into a spinner */
+/* preserve button width while showing loading spinner */
 .btn[aria-busy='true'] {
   cursor: progress;
 }

@@ -7,7 +7,7 @@ try {
   const saved = localStorage.getItem('ebru.lang');
   if (saved === 'ar' || saved === 'en') lang = saved;
 } catch {
-  // Use the browser's language when storage is inaccessible.
+  // fall back to browser language
 }
 
 function presentLanguage() {
@@ -30,7 +30,7 @@ if (toggle) {
     try {
       localStorage.setItem('ebru.lang', lang);
     } catch {
-      // The selected language remains available on this page.
+      // ignore storage errors
     }
   });
 }

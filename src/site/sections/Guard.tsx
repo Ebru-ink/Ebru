@@ -15,7 +15,7 @@ import './guard.css';
 const EDGE = ['#2a3df0', '#f4ece0', '#ff5a3c', '#ffb43a'];
 const ids = team.members.map((m) => m.id);
 
-/** Forecast before any move, after the first, after the second. */
+// forecasts for initial state and first two rebalance moves
 const steps: Forecast[] = (() => {
   const out = [plan.before];
   let current = tasks;
@@ -31,7 +31,7 @@ const loadOf = (f: Forecast, id: string) => f.members.find((m) => m.member.id ==
 const name = (id: string) => team.members.find((m) => m.id === id)!.first;
 const pct = (f: Forecast, id: string) => Math.round(loadOf(f, id) * 100);
 
-/** Scroll positions of the story. */
+// normalized scroll ranges for each animation beat
 const BEATS = { rise: [0.05, 0.34], first: [0.43, 0.58], second: [0.6, 0.72], rest: [0.76, 0.95] } as const;
 const MARKS = ['Now', 'Move 1', 'Move 2', 'Balanced'] as const;
 
@@ -51,7 +51,7 @@ function momentAt(p: number): Moment {
   };
 }
 
-/** Each pour drains its source and fills its target over the same scroll distance. */
+// interpolate member loads across the pour transitions
 function loadsAt(m: Moment): number[] {
   const one = smooth(clamp((m.first - 0.12) / 0.76));
   const two = smooth(clamp((m.second - 0.12) / 0.76));

@@ -17,10 +17,10 @@ interface Seat {
   shape: HandShape;
   mirror?: boolean;
   turn?: number;
-  /** Fingertips, from the centre, in units of the stage's short side. */
+  // fingertip coords relative to center (fraction of stage short side)
   x: number;
   y: number;
-  /** Direction the arm comes from. */
+  // arm entry vector
   from: [number, number];
 }
 
@@ -68,13 +68,13 @@ export function Hands() {
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: q('.hands-track')[0],
-            // The first words come while the section is still arriving, so the screen is never empty.
+            // start before section top hits viewport so text appears early
             start: 'top 60%',
             end: 'bottom bottom',
             scrub: 0.5,
             onUpdate: (self) => {
               scene.current.progress = self.progress;
-              // A soft drop each time one lands while scrolling down.
+              // play drop sfx when crossing each fall timestamp
               const n = FALLS.filter((f) => f.at <= self.progress).length;
               if (n > heard && heard >= 0 && self.isActive) plop(0.25 + FALLS[n - 1].r * 2, 0.45);
               heard = n;
@@ -82,10 +82,9 @@ export function Hands() {
           },
         });
         tl.set({}, {}, 1);
-        // Hands start close over the empty water and back away as the picture grows.
+        // pull hands outward as drops accumulate
         const reach = (p: number) => 0.78 + 0.44 * Math.min(1, Math.max(0, (p - 0.1) / (BEATS.lastDrop - 0.1)));
 
-        // Headline one
         tl.fromTo(words[0].chars, { yPercent: 120, rotate: 8 }, { yPercent: 0, rotate: 0, stagger: 0.003, duration: 0.05, ease: 'power3.out' }, 0.0);
         tl.to(words[0].chars, { yPercent: -130, stagger: 0.002, duration: 0.05, ease: 'power2.in' }, 0.4);
 
@@ -104,14 +103,14 @@ export function Hands() {
           );
           FALLS.filter((f) => f.who === seat.who).forEach((f) => {
             const lead = 0.036;
-            // Lean in, let go, lean back.
+            // hand dip and drop release
             tl.to(arm, { x: -seat.x * 22, y: -seat.y * 22, duration: lead * 0.7, ease: 'power2.inOut' }, f.at - lead);
             tl.fromTo(drop, { scale: 0, x: 0, y: 0, autoAlpha: 1 }, { scale: 1, duration: lead * 0.45, ease: 'back.out(2)', immediateRender: false }, f.at - lead);
             tl.to(drop, { x: () => `${-seat.x * reach(f.at) * 100}svmin`, y: () => `${-seat.y * reach(f.at) * 100}svmin`, scale: 0.55, duration: lead * 0.6, ease: 'power2.in' }, f.at - lead * 0.55);
             tl.set(drop, { autoAlpha: 0 }, f.at + 0.004);
             tl.to(arm, { x: 0, y: 0, duration: lead, ease: 'power2.out' }, f.at + 0.002);
           });
-          // Five pulls at once, then everybody leaves.
+          // pull inward then exit offscreen
           tl.to(arm, { x: seat.x * -70, y: seat.y * -70, duration: 0.07, ease: 'power2.inOut' }, BEATS.pull[0] - 0.03);
           tl.to(arm, { x: () => `${seat.from[0] * far * 100}vmin`, y: () => `${seat.from[1] * far * 100}vmin`, rotate: seat.from[0] * 20, duration: 0.13, ease: 'power2.in' }, BEATS.pull[0] + 0.07);
         });

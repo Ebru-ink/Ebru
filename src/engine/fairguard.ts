@@ -1,39 +1,24 @@
-/**
- * FairGuard — the project's work, shared fairly.
- *
- * Load model: the whole project, not one day. Every task a member holds counts for its points × their share, handed-in
- * work included (it was theirs to do); backlog is not planned yet, so it is left out. A member's load is that work
- * against an even share of the team's work:
- *   load(m) = work(m) ÷ (all the work ÷ members)
- * 100% is exactly an even share and 200% twice as much. Nobody has a fixed limit: only their place among teammates.
- *
- * Team balance = 100 × (1 − coefficient of variation of the loads). 100 means everyone holds the same share.
- *
- * The optimiser greedily searches single moves and 50/50 splits that respect
- * skills and locks, keeps only those that never create a new overload, and
- * stops as soon as the gain becomes marginal — the fewest moves that restore balance.
- *
- * Skills: a task moves only to someone who can do all of its skills. A split may also
- * go to someone who wants to learn the ones they lack: they pair with the owner, who
- * keeps half, so the work is shared and the strongest member is not handed everything.
- */
+// fairguard workload balancing model:
+// load(m) = work(m) / (total_work / members), excluding backlog (1.0 = even share)
+// balance = round(100 * max(0, 1 - cv(loads)))
+// greedily picks single moves or 50/50 splits respecting skills/locks without creating new overloads
 import type { Member, Skill, Task, Team } from './types.ts';
 
-/** A quarter more than an even share is too much; a tenth more is worth watching. */
+// load thresholds relative to an even share (1.0)
 export const OVERLOAD = 1.25;
 export const WARNING = 1.1;
 
 export interface MemberForecast {
   member: Member;
-  /** Points they hold across the project, each task by their share of it. */
+  // weighted points held across non-backlog tasks
   work: number;
-  /** Their part of the team's work, 0..1. */
+  // fraction of total team work (0..1)
   share: number;
-  /** Their work against an even share: 1 is exactly an even share. */
+  // ratio vs even share (1.0 = even)
   load: number;
-  /** Points of open work still to do. */
+  // remaining open points
   remaining: number;
-  /** Their open tasks at risk: overdue, or held while they carry too much. */
+  // open task ids that are overdue or held while overloaded
   atRisk: string[];
 }
 
@@ -41,19 +26,16 @@ export interface Forecast {
   members: MemberForecast[];
   balance: number;
   tasksAtRisk: number;
-  /** All the work on the board, in points. */
+  // total assigned points on the board
   total: number;
 }
 
-/** The member can do every skill the task needs (a task with no skills fits anyone). */
+// true if member has all required task skills
 export function canDo(member: Member, task: Task): boolean {
   return task.skills.every((s) => member.skills.includes(s));
 }
 
-/**
- * The skills of the task the member would learn by pairing on it: empty when they can already do it all, or when it
- * needs a skill they neither have nor want to learn (then they cannot pair on it either).
- */
+// returns missing skills the member wants to learn, or empty if none or unlearnable
 export function skillsToLearn(member: Member, task: Task): Skill[] {
   const missing = task.skills.filter((s) => !member.skills.includes(s));
   return missing.every((s) => (member.learning ?? []).includes(s)) ? missing : [];
@@ -66,16 +48,16 @@ export function remainingEffort(task: Task): number {
 }
 
 const isOpen = (t: Task) => t.status !== 'done' && t.status !== 'backlog';
-/** Work that counts: everything planned, done or not. */
+// include all non-backlog tasks
 const counts = (t: Task) => t.status !== 'backlog';
 
-/** The same arithmetic in the Go and Rust engines, so Kalem, the apps and the board never disagree about a load. */
+// keep parity with go and rust fairguard implementations
 export function forecast(team: Team, tasks: Task[]): Forecast {
   const planned = tasks.filter(counts);
   const held = (member: Member) =>
     planned.map((task) => ({ task, share: task.assignees.find((a) => a.member === member.id)?.share ?? 0 })).filter((x) => x.share > 0);
   const works = team.members.map((member) => held(member).reduce((sum, { task, share }) => sum + task.points * share, 0));
-  //the work the team holds now (a task nobody owns yet is nobody's share)
+  // exclude unassigned tasks from team total
   const total = works.reduce((sum, w) => sum + w, 0);
   const even = team.members.length ? total / team.members.length : 0;
 
@@ -85,7 +67,7 @@ export function forecast(team: Team, tasks: Task[]): Forecast {
     const load = even > 0 ? work / even : 0;
     const open = owned.filter(({ task }) => isOpen(task));
     const remaining = open.reduce((sum, { task, share }) => sum + remainingEffort(task) * share, 0);
-    // a task is at risk when it is late, or when its owner holds too much to give it the time it needs
+    // at risk if overdue or owner is overloaded
     const atRisk = open.filter(({ task }) => task.due < team.today || load > OVERLOAD).map(({ task }) => task.id);
     return { member, work, share: total > 0 ? work / total : 0, load, remaining, atRisk } satisfies MemberForecast;
   });
@@ -109,9 +91,9 @@ export function balanceScore(loads: number[]): number {
 
 export interface Alert {
   member: Member;
-  /** Their load: 1.5 is half again an even share. */
+  // load ratio (e.g. 1.5 = 150% of even share)
   ratio: number;
-  /** The least-loaded teammate, for context. */
+  // least-loaded teammate
   roomWith: Member;
   roomRatio: number;
 }
@@ -131,7 +113,7 @@ export interface Suggestion {
   taskTitle: string;
   from: string;
   to: string;
-  /** Share handed to `to` (1 for a move). */
+  // share transferred to target (1 for full move)
   share: number;
   points: number;
   balanceBefore: number;
@@ -146,7 +128,7 @@ export interface Plan {
   tasks: Task[];
 }
 
-/** People approve every move, so there are few of them, and each has to be worth it. */
+// minimum balance gain and cap on proposed moves
 const MIN_GAIN = 3;
 const MAX_MOVES = 3;
 
@@ -164,13 +146,13 @@ export function planRebalance(team: Team, tasks: Task[], { moves = MAX_MOVES, ga
     const anyOverload = ranked.some((m) => m.load > OVERLOAD);
 
     let best: { suggestion: Suggestion; tasks: Task[]; forecast: Forecast } | null = null;
-    // Usually only the busiest person is relieved; a first draft of a plan looks at everybody.
+    // default to relieving only the busiest member unless everybody=true
     const givers = everybody ? ranked : [target];
     for (const candidate of givers.flatMap((giver) => candidateMoves(team, current, giver))) {
       const nextTasks = applySuggestion(current, candidate);
       const next = forecast(team, nextTasks);
       const was = new Map(currentForecast.members.map((m) => [m.member.id, m.load]));
-      // a move may not leave anyone else over the line and heavier than the person it relieves
+      // skip moves that overload another member above the relieved member
       const relieved = next.members.find((m) => m.member.id === target.member.id)!.load;
       const createsOverload = next.members.some(
         (m) => m.member.id !== target.member.id && m.load > OVERLOAD && m.load > was.get(m.member.id)! + 1e-9 && m.load > relieved + 1e-9,
@@ -204,15 +186,12 @@ export interface OwnerIdea {
   reasons: string[];
 }
 
-/**
- * An owner for every open task that has none: somebody who can do it, with the most room. When nobody can, somebody
- * who wants to learn what it needs comes before somebody who does not.
- */
+// assigns unassigned open tasks to lowest-load member (skilled -> learning -> any)
 export function planOwners(team: Team, tasks: Task[]): { ideas: OwnerIdea[]; tasks: Task[] } {
   const ideas: OwnerIdea[] = [];
   if (!team.members.length) return { ideas, tasks };
   let current = tasks;
-  // The heaviest task first, so the light ones can fill what is left.
+  // sort largest tasks first
   const orphans = tasks
     .filter((t) => t.status !== 'done' && t.status !== 'backlog' && t.assignees.length === 0)
     .sort((a, b) => b.points - a.points || a.due.localeCompare(b.due) || a.id.localeCompare(b.id));
@@ -253,7 +232,7 @@ function candidateMoves(team: Team, tasks: Task[], target: MemberForecast): Sugg
     for (const mate of team.members) {
       if (mate.id === target.member.id) continue;
       const able = canDo(mate, task);
-      // Someone who lacks a skill may still pair on it, when it is one they want to learn.
+      // allow pairing when member wants to learn the missing skills
       if (!able && skillsToLearn(mate, task).length === 0) continue;
       const base = {
         taskId: task.id,
@@ -312,7 +291,7 @@ export function pct(ratio: number): string {
 
 export type UnmovableReason = 'done' | 'shared' | 'locked' | 'started' | 'small' | 'skills';
 
-/** Explains why no automatic rebalance move exists for an overloaded member. */
+// returns reasons no automatic move is available for an overloaded member
 export function whyUnmovable(team: Team, tasks: Task[], memberId: string): UnmovableReason[] {
   const held = tasks.filter((t) => t.status !== 'backlog' && t.assignees.some((a) => a.member === memberId));
   const open = held.filter((t) => t.status !== 'done');

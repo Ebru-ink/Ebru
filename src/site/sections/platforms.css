@@ -26,14 +26,14 @@
 }
 
 .devices {
-  /* One design pixel: the devices are drawn on a 1500-wide sheet. */
+  /* scale unit based on 1500px reference width */
   --k: calc(min(100vw, 1790px) / 1500);
   position: relative;
   height: calc(720 * var(--k));
   margin-top: clamp(40px, 8svh, 110px);
 }
 
-/* Every device is drawn at a fixed size and scaled as one piece. */
+/* fixed-ratio device frames scaled via --k */
 .device {
   position: absolute;
   transform-origin: 50% 50%;
@@ -69,7 +69,7 @@
   background: var(--ink);
 }
 
-/* The outline lies behind both parts, so it only shows around them. */
+/* outer border drawn behind screen and base */
 .device-laptop::before,
 .device-laptop::after {
   content: '';
@@ -130,7 +130,7 @@
   border-radius: calc(28 * var(--k));
 }
 
-/* Interfaces, drawn in a 1:1 grid and zoomed with the device */
+/* 1:1 ui mockups scaled via css zoom */
 .ui {
   position: absolute;
   left: 0;
@@ -197,7 +197,7 @@
   background: var(--blue);
 }
 
-/* The same water as everywhere, in the blue of the dashboard */
+/* monochrome water texture blended into dashboard header */
 .ui-week .ui-picture {
   position: absolute;
   inset: 0;
@@ -580,7 +580,7 @@
     height: calc(100vw * 0.56 + 520px);
   }
 
-  /* All of the laptop, as wide as the phone in your hand */
+  /* fit laptop frame across mobile width */
   .device-laptop {
     --k: calc(100vw / 960);
     left: 50%;

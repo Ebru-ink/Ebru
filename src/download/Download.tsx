@@ -75,16 +75,12 @@ function startingLang(): Lang {
     const saved = localStorage.getItem('ebru.lang');
     if (saved === 'en' || saved === 'ar') return saved;
   } catch {
-    //private mode: the browser's language decides
+    // fall back to browser language in private mode
   }
   return navigator.language.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 }
 
-/**
- * Getting ebru, in the website's own language: the blue water, the devices over one shared picture, and every platform
- * as a line of large type. The visitor's own device comes first; a platform without its store link yet says so plainly
- * and offers the web app, which works today. No link is ever invented.
- */
+// download page: detects current platform first and falls back to web when store links are unset
 export function Download() {
   const root = useRef<HTMLElement>(null);
   const [lang, setLang] = useState<Lang>(startingLang);
@@ -98,7 +94,7 @@ export function Download() {
     try {
       localStorage.setItem('ebru.lang', lang);
     } catch {
-      //the choice still holds until the page closes
+      // ignore storage errors
     }
   }, [lang]);
 

@@ -11,15 +11,12 @@ function startingLang(): Lang {
     const saved = localStorage.getItem('ebru.lang');
     if (saved === 'en' || saved === 'ar') return saved;
   } catch {
-    //private mode: the browser's language decides
+    // fall back to browser language in private mode
   }
   return navigator.language.toLowerCase().startsWith('ar') ? 'ar' : 'en';
 }
 
-/**
- * Privacy, terms and account deletion: one quiet page each, in the site's ink and type, in English or Arabic. The
- * deletion page also says, once the app has sent the person here, that their account is gone.
- */
+// renders privacy, terms, and account deletion pages in en/ar
 export function Legal({ doc }: { doc: Doc }) {
   const [lang, setLang] = useState<Lang>(startingLang);
   const w = WORDS[lang];
@@ -33,7 +30,7 @@ export function Legal({ doc }: { doc: Doc }) {
     try {
       localStorage.setItem('ebru.lang', lang);
     } catch {
-      //the choice still holds until the page closes
+      // ignore storage errors
     }
   }, [lang, page.name]);
 

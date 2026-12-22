@@ -1,7 +1,7 @@
 .manifesto {
   position: relative;
   z-index: 3;
-  /* Slides over the last screen of the hero. */
+  /* overlap final hero viewport */
   margin-top: -100vh;
   margin-top: -100svh;
 }

@@ -12,7 +12,7 @@ interface Base {
   icon?: ReactNode;
 }
 
-/** A drop of ink spreads from wherever the pointer came in; every visit uses the next colour. */
+// track pointer entry coords and cycle hover ink color
 function useDrop() {
   const ref = useRef<HTMLElement | null>(null);
   const place = (event: PointerEvent<HTMLElement>, entering: boolean) => {
@@ -64,7 +64,7 @@ export function Button({ tone = 'solid', icon, children, className = '', type = 
   );
 }
 
-/** A down arrow into a tray: getting the app. */
+// download icon
 export const GetIcon = () => (
   <svg className="btn-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M7 1.5v7.5M3.8 6 7 9.2 10.2 6M1.5 10.5v1.2c0 .5.4.8.8.8h9.4c.5 0 .8-.3.8-.8v-1.2" />

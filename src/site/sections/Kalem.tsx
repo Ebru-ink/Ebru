@@ -44,7 +44,7 @@ export function Kalem() {
       setPlaying(null);
       const s = squid.current;
       if (!s) return;
-      // Thank you for asking.
+      // wave briefly after finishing a line
       s.mood = 'glad';
       s.wave(-1);
       window.setTimeout(() => {
@@ -55,7 +55,7 @@ export function Kalem() {
     return () => voice.dispose();
   }, [voice]);
 
-  // Kalem: hidden in the bath until somebody comes, then curious, then talkative.
+  // kalem squid lifecycle and interaction loop
   useEffect(() => {
     const el = stage.current!;
     const canvas = water.current!;
@@ -67,7 +67,7 @@ export function Kalem() {
     let visible = false;
     let placed = false;
     let t = 0;
-    /** Seconds since it noticed somebody; negative while it has not. */
+    // elapsed seconds after section enters view (-1 before)
     let met = -1;
     let hiding = 0;
 
@@ -110,7 +110,7 @@ export function Kalem() {
       visible = entries[entries.length - 1].isIntersecting;
     });
     seen.observe(el);
-    // Built while the page is idle, so it is ready long before anybody scrolls this far.
+    // preload squid module during idle time
     let asked = false;
     let close = false;
     const fetch = () => {
@@ -127,7 +127,7 @@ export function Kalem() {
           el.dataset.inkFailed = '';
         });
     };
-    // First in the queue: it is the one everybody comes to see.
+    // prioritize preload on non-light devices
     const forget = lightDevice() ? () => undefined : whenIdle(fetch, true);
     const near = new IntersectionObserver(
       (entries) => {
@@ -160,7 +160,7 @@ export function Kalem() {
       s.stage(w, h);
       s.scale = narrow ? Math.min(0.66, w / 620) : Math.min(1.65, Math.max(0.85, Math.min(w / 1080, h / 800)));
       const home = narrow ? { x: w * 0.57, y: Math.min(h * 0.25, 320) } : { x: w * 0.72, y: h * 0.45 };
-      // The level of the bath, roughly: what is below it is out of sight.
+      // approximate bath surface y
       const surface = h - view.bath * 0.52;
       if (!placed) {
         s.place(home.x, still ? home.y : h + 520 * s.scale);
@@ -178,14 +178,14 @@ export function Kalem() {
         met += dt;
         hiding = Math.max(0, hiding - dt);
         if (met < 0.6) {
-          // Two long arms feel their way out of the ink first.
+          // phase 1: reach arms above surface
           s.tx = home.x - 60 * s.scale;
           s.ty = surface + 400 * s.scale;
           s.urge = 0.9;
           s.reachTo(3, -1, home.x - 170 * s.scale, surface - (46 + 46 * Math.sin(t * 3)) * s.scale, 60, -1);
           s.reachTo(3, 1, home.x + 120 * s.scale, surface - (76 + 40 * Math.sin(t * 3 + 1.6)) * s.scale, 60, 1);
         } else if (met < 1.35) {
-          // Then the hood and one eye, and a careful look left and right.
+          // phase 2: surface and look around
           s.tx = home.x;
           s.ty = surface - 6 * s.scale;
           s.urge = 0.9;
@@ -227,7 +227,7 @@ export function Kalem() {
               s.lookY = pointer.y;
               s.lean = Math.max(-0.14, Math.min(0.14, dx / (w * 2.4)));
               if (s.mood !== 'glad') s.mood = d < 260 * s.scale ? 'curious' : 'calm';
-              // Curious enough to reach out with one arm
+              // reach toward nearby cursor
               const side = dx > 0 ? 1 : -1;
               if (d < 340 * s.scale && d > 80 * s.scale && dy > -120 * s.scale) {
                 s.reachTo(2, side, pointer.x - (dx / d) * 18, pointer.y - (dy / d) * 18, 60);
@@ -289,7 +289,7 @@ export function Kalem() {
     [playing, voice],
   );
 
-  // Captions follow the recorded word times.
+  // sync active caption sentence and word highlights to audio playback
   useEffect(() => {
     if (!line || parts.length === 0) return;
     const tick = () => {

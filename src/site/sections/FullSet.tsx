@@ -52,7 +52,7 @@ const PRINTS: Print[] = [
 
 const EDGE = ['#2a3df0', '#f4ece0', '#ff5a3c', '#ff9ec2'];
 
-/** A print on a peg: a damped pendulum pushed by the scroll and by the pointer. */
+// damped pendulum state for hanging cards
 class Sway {
   angle = 0;
   speed = 0;
@@ -152,7 +152,7 @@ export function FullSet() {
     { scope: root },
   );
 
-  // Rope and pendulums
+  // animate rope sag and card sway
   useEffect(() => {
     const el = root.current!;
     const path = rope.current!;

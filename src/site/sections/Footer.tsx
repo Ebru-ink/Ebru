@@ -13,11 +13,7 @@ import { LINKS } from '../../links.ts';
 
 const EDGE = ['#ffb43a', '#f4ece0', '#ff9ec2', '#08080d'];
 
-/**
- * Our sponsors, credited once, centred under the wordmark: the names and the logos, nothing more. BrowserStack's dark
- * lettering is drawn light here (the icon keeps its colours), as its own logo for dark backgrounds does; Sentry's is its
- * light wordmark.
- */
+// sponsor strip; browserstack uses clipped icon + inverted text for dark bg
 function Sponsors() {
   return (
     <aside className="sponsor" aria-label="Sponsors">
@@ -92,7 +88,7 @@ export function Footer() {
       <Sponsors />
       <div className="footer-end">
         <p>
-          ebru is an AI-powered, multi-platform board for teamwork and workload evaluation. Built for the Technical English midterm, Foundation Year Engineering, NOVA University Lisbon and The Knowledge Hub.
+          ebru is a multi-platform project board for group work, proof tracking, and workload balance.
         </p>
         <p>Team Atlas, its tasks and its scores are fictional sample data.</p>
         <nav className="footer-legal" aria-label="Legal">

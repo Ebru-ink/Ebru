@@ -4,10 +4,10 @@ import { clamp, easeOut, rng } from '../ink/random.ts';
 import { reducedMotion } from '../ink/quality.ts';
 import type { InkFrame, InkScene } from '../ink/useInk.ts';
 
-/** The inks of the answers, in the order the choices are listed. */
+// palette indices corresponding to choice order
 export const ANSWER_INKS = [C.verm, C.blue, C.saff, C.pink, C.teal] as const;
 
-/** One answer on the water: its inks from the outside in, and how big it falls. */
+// drop spec for a single answer
 export interface Splash {
   key: string;
   inks: number[];
@@ -17,24 +17,21 @@ export interface Splash {
 interface Landing {
   inks: number[];
   size: number;
-  /** When it touched the water, in scene seconds. */
+  // spawn time in scene seconds
   at: number;
 }
 
-/** Seconds a new drop takes to spread. */
+// drop expansion duration in seconds
 const SPREAD = 0.9;
 
-/**
- * The student's own print. Before the first answer the tray shows a finished ebru; after it, every
- * answer lets a drop fall onto clean water, and the drops push each other aside as real ink does.
- */
+// renders default marbling on welcome and user answer drops on completion
 export class PrintScene implements InkScene {
   private still = reducedMotion();
   private t = 0;
   private welcome: Drop[];
   private splashes: Splash[] = [];
   private landed = new Map<string, Landing>();
-  /** Frames still to draw before the picture may rest. */
+  // remaining static frames to render before idling
   private dirty = 2;
   private aspect = 0;
   private state: InkState = inkState({
@@ -61,7 +58,7 @@ export class PrintScene implements InkScene {
     for (let i = 0; i < 12; i += 1) this.welcome.push({ x: (r() - 0.5) * 3, y: (r() - 0.5) * 0.9, r: 0.02 + r() * r() * 0.08, c: order[i % 6] });
   }
 
-  /** Shows these answers, oldest first. A changed answer falls again in its new inks. */
+  // updates active splashes, re-triggering animation on changed entries
   show(splashes: Splash[]) {
     const keys = new Set(splashes.map((s) => s.key));
     for (const k of [...this.landed.keys()]) if (!keys.has(k)) this.landed.delete(k);
@@ -82,7 +79,7 @@ export class PrintScene implements InkScene {
       this.dirty = 2;
     }
     const growing = [...this.landed.values()].some((l) => this.t - l.at < SPREAD + 0.2);
-    // A finished picture is not drawn again until something changes.
+    // skip redraw when idle
     if (!growing && this.dirty <= 0) return null;
     if (!growing) this.dirty -= 1;
 
@@ -91,7 +88,7 @@ export class PrintScene implements InkScene {
       const k = clamp(aspect / 3.4, 0.5, 1.4);
       for (const d of this.welcome) drops.push({ ...d, x: d.x * k });
     } else {
-      // A sunflower spiral keeps the drops around the middle, none on top of another.
+      // phyllotaxis spiral placement to avoid overlapping drops
       const wide = clamp(aspect * 0.5, 1, 2.1);
       this.splashes.forEach((s, i) => {
         const l = this.landed.get(s.key);
@@ -102,7 +99,7 @@ export class PrintScene implements InkScene {
         const rad = 0.08 + 0.072 * Math.sqrt(i);
         const x = Math.cos(a) * rad * wide;
         const y = Math.sin(a) * rad * 0.92;
-        // A drop inside a drop, with a thread of water between the rings.
+        // concentric ink rings separated by background gaps
         l.inks.forEach((c, j) => {
           const r = l.size * g * (1 - (j * 0.62) / Math.max(1, l.inks.length));
           drops.push({ x, y, r, c });

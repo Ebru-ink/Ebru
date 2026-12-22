@@ -1,10 +1,6 @@
-/**
- * The student survey, word for word. One source for the page that asks (ebru.ink/survey) and for the
- * slides and reports that count the answers (copied to the Presentation repo by `npm run sync`).
- * Keys match the columns of the Appwrite table research/survey; change them only together.
- */
+// survey schema and copy; question/choice keys match the backend table columns
 
-/** Raised whenever a question or an option changes, so old and new answers are never mixed up. */
+// bump when questions or options change
 export const SURVEY_VERSION = 1;
 
 export interface Choice {
@@ -13,12 +9,11 @@ export interface Choice {
 }
 
 interface Base {
-  /** The column this answer is saved in. */
+  // backend column key
   id: string;
-  /** The number the student sees. */
+  // display question number
   n: number;
   ask: string;
-  /** The question can be left out. */
   optional?: boolean;
 }
 
@@ -30,9 +25,9 @@ export interface OneQuestion extends Base {
 export interface ManyQuestion extends Base {
   kind: 'many';
   choices: Choice[];
-  /** A choice that cannot be combined with the others ("None of these"). */
+  // mutually exclusive choice key
   alone?: string;
-  /** A choice that opens a short text field, saved in `${id}_other`. */
+  // choice key that shows a text input saved as ${id}_other
   other?: string;
 }
 
@@ -44,7 +39,7 @@ export interface ScaleQuestion extends Base {
 
 export interface TextQuestion extends Base {
   kind: 'text';
-  /** Most letters the column keeps. */
+  // max character length
   max: number;
 }
 
@@ -53,17 +48,17 @@ export type Question = OneQuestion | ManyQuestion | ScaleQuestion | TextQuestion
 export const INTRO = {
   title: 'Group projects: how is the work shared?',
   lines: [
-    'We are Foundation Year Engineering students at NOVA University Lisbon (Cairo Branch). This survey is part of our Technical English project.',
+    'This short survey helps us understand how teams split work in group projects and where things break down.',
     'It takes about 3 minutes and it is anonymous: please do not write any names.',
-    'Taking part is voluntary and has no effect on any grade. We will use the answers only for this project.',
+    'Taking part is voluntary, and we only use the answers to improve ebru.',
   ],
   consent: 'Do you agree to take part?',
 };
 
-/** Shown before the questions about the most recent project. */
+// framing header for part b questions
 export const PROJECT_FRAME = 'Your most recent group project with 3 or more students';
 
-/** Shown before question 10, so every student judges the same idea. */
+// concept description shown before part c
 export const IDEA =
   'ebru is a shared board for group projects. It shows each member’s tasks and hours, keeps proof of finished work, and warns the team early when one person has too much work.';
 
@@ -227,7 +222,7 @@ export const PART_C: Question[] = [
 export const QUESTIONS: Question[] = [...PART_A, ...PART_B, ...PART_C];
 export const LAST = QUESTIONS.length;
 
-/** The label a student saw for a saved key. */
+// returns display label for a question choice key
 export function labelOf(id: string, key: string): string {
   const q = QUESTIONS.find((x) => x.id === id);
   if (!q || (q.kind !== 'one' && q.kind !== 'many')) return key;

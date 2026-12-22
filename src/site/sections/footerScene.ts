@@ -5,7 +5,7 @@ import { reducedMotion } from '../../ink/quality.ts';
 import { Stir } from '../../ink/stir.ts';
 import type { InkFrame, InkScene } from '../../ink/useInk.ts';
 
-/** The last bath, seen through the wordmark: stir it, or let more ink fall. */
+// interactive marble scene masked by the footer wordmark
 export class FooterScene implements InkScene {
   onDrop: () => void = () => {};
   private still = reducedMotion();

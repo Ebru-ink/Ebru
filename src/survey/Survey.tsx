@@ -19,17 +19,17 @@ type Screen = { kind: 'welcome' } | { kind: 'declined' } | { kind: 'again' } | {
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'error'; message: string; retry: boolean };
 
-/** The website's section colours, one after another, as the questions go by. */
+// rotating background tones per question
 type Tone = 'ink' | 'bone' | 'pink' | 'teal' | 'saff' | 'blue';
 const QUESTION_TONES: Tone[] = ['bone', 'pink', 'teal', 'saff', 'blue'];
 const DARK = new Set<Tone>(['ink', 'teal', 'blue']);
 
-/** Set once a phone has sent its answers, so the same person is not counted twice by accident. */
+// localstorage flag to prevent duplicate submissions
 const SENT = 'ebru-survey-sent';
-/** The answers so far, kept for this tab only, so a reload does not lose them. */
+// sessionstorage key for in-progress draft
 const DRAFT = 'ebru-survey-draft';
 
-/** The inks of the choices, in the order of ANSWER_INKS. */
+// choice colors matching answer_inks order
 const INK_HEX = [HEX.verm, HEX.blue, HEX.saff, HEX.pink, HEX.teal];
 const FIRST_IDEA = QUESTIONS.indexOf(PART_C[0]);
 const FIRST_PROJECT = QUESTIONS.indexOf(PART_B[0]);
@@ -56,7 +56,7 @@ function save(store: Storage | undefined, key: string, value: unknown) {
     if (value === null) store?.removeItem(key);
     else store?.setItem(key, JSON.stringify(value));
   } catch {
-    // A browser that keeps nothing still lets the student answer; only a reload loses the answers.
+    // ignore storage errors
   }
 }
 
@@ -74,7 +74,7 @@ function toneOf(screen: Screen): Tone {
   return 'ink';
 }
 
-/** Which inks an answer falls in: its choice's ink, or the ink of its number. */
+// maps an answer value to its ink palette indices
 function inkOf(q: Question, v: Value): number[] {
   const at = (key: string) => ANSWER_INKS[Math.max(0, q.kind === 'one' || q.kind === 'many' ? q.choices.findIndex((c) => c.key === key) : 0) % ANSWER_INKS.length];
   if (q.kind === 'one') return [at(v as string)];
@@ -85,7 +85,7 @@ function inkOf(q: Question, v: Value): number[] {
 
 const answered = (v: Value | undefined) => !(v === undefined || v === '' || (Array.isArray(v) && v.length === 0));
 
-/** Every answer becomes one drop on the student's print. */
+// converts answers into marbling splash specs
 function splashesOf(answers: Answers): Splash[] {
   const out: Splash[] = [];
   for (const q of QUESTIONS) {
@@ -105,7 +105,7 @@ function splashesOf(answers: Answers): Splash[] {
   return out;
 }
 
-/** The colour of each question's drop in the row at the top, or null while it is unanswered. */
+// progress dot hex per question, or null if unanswered
 function dotsOf(answers: Answers): (string | null)[] {
   return QUESTIONS.map((q) => {
     const v = answers[q.id];
@@ -115,7 +115,7 @@ function dotsOf(answers: Answers): (string | null)[] {
   });
 }
 
-/** The water of the welcome and the end: a finished ebru first, the student's own print last. */
+// canvas preview for welcome and final result marbling
 function Tray({ size, splashes }: { size: 'tall' | 'end'; splashes: Splash[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const scene = useInk(ref, () => new PrintScene(), {
@@ -136,7 +136,7 @@ export function Survey() {
   const [other, setOther] = useState(() => load<Draft>(session, DRAFT)?.other ?? '');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [shared, setShared] = useState('');
-  /** The print of the answers that were just sent, kept for the thank-you screen. */
+  // splashes snapshot shown on the thank-you screen
   const [sentPrint, setSentPrint] = useState<Splash[]>([]);
   const started = useRef(load<Draft>(session, DRAFT)?.started ?? 0);
   const submission = useRef<{ id: string; content: string; row: Row } | null>(null);
@@ -146,7 +146,7 @@ export function Survey() {
   const dots = useMemo(() => dotsOf(answers), [answers]);
   const tone = toneOf(screen);
 
-  // Every new screen: the page starts at the top and the title rises out of its lines.
+  // reset scroll and animate heading/content on screen change
   useLayoutEffect(() => {
     window.scrollTo({ top: 0 });
     const el = title.current;
@@ -180,7 +180,7 @@ export function Survey() {
     save(session, DRAFT, going ? ({ screen, answers, other, started: started.current } satisfies Draft) : null);
   }, [screen, answers, other]);
 
-  /** To the next screen behind a combed flood of the next colour, led by the inks of the answer. */
+  // transition to next screen behind wave overlay
   const go = (next: Screen, lead: string[] = []) => {
     if (moving.current) return;
     setStatus({ kind: 'idle' });
@@ -188,7 +188,7 @@ export function Survey() {
     const bands = [...lead.slice(0, 2), HEX.bone, HEX[to]];
     moving.current = true;
     flood.current?.run(bands, () => {
-      // Drawn at once, under the flood, so nothing of the old screen or the page shows between them.
+      // flush synchronously while covered to avoid flicker
       flushSync(() => setScreen(next));
       moving.current = false;
     });
@@ -207,7 +207,7 @@ export function Survey() {
     return { kind: 'welcome' };
   };
 
-  /** Everything answered so far, in the shape of the table's columns. */
+  // serialize answers into backend payload shape
   const row = (finish: Answers): Row => {
     const all = { ...answers, ...finish };
     const out: Row = {
@@ -258,7 +258,7 @@ export function Survey() {
       void submit({ [q.id]: key }, true);
       return;
     }
-    // A moment to see the choice fill with ink, then the next colour floods in.
+    // brief delay so selected state is visible before transitioning
     window.setTimeout(() => go(after(i), [INK_HEX[k % INK_HEX.length]]), reducedMotion() ? 0 : 240);
   };
 
@@ -534,7 +534,7 @@ export function Survey() {
     );
   }
 
-  // A new screen is a new element: the title's split letters never meet the next question's words.
+  // remount per screen so splittext never collides across questions
   const key = screen.kind === 'question' ? `q${screen.i}` : screen.kind;
   return (
     <div className="sv-shell" data-tone={tone} data-screen={screen.kind}>
@@ -546,7 +546,7 @@ export function Survey() {
   );
 }
 
-/** Back, the number, and one drop for every question, coloured once it is answered. */
+// question header with back button, counter, and progress dots
 function Top({ n, dots, onBack }: { n: number; dots: (string | null)[]; onBack: () => void }) {
   return (
     <div className="sv-top">

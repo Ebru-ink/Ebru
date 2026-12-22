@@ -1,4 +1,4 @@
-/** Plays Kalem's recorded lines and reports how loud the voice is right now. */
+// audio player and loudness meter for kalem voice lines
 export interface Line {
   id: string;
   text: string;
@@ -8,21 +8,21 @@ export interface Line {
 }
 
 export async function loadLine(id: string): Promise<Line> {
-  // Only fetched when somebody asks.
+  // lazy-load voice manifest on demand
   const { KALEM } = await import('../../content/kalem.ts');
   const entry = KALEM[id as keyof typeof KALEM];
   if (!entry) throw new Error(`No recording for ${id}`);
   return { id, text: entry.text, url: `./${entry.file}`, duration: entry.duration, words: entry.words };
 }
 
-/** Sentences with the index of their first word, for captions. */
+// group word timings into caption chunks
 export function sentences(line: Line): { from: number; to: number }[] {
   const out: { from: number; to: number }[] = [];
   let from = 0;
   line.words.forEach(([word], i) => {
     const pause = /[.?!]$/.test(word);
     if (pause || i === line.words.length - 1) {
-      // Keep very short sentences together with the next one.
+      // merge short fragments with the next sentence
       if (pause && i - from < 2 && i < line.words.length - 1) return;
       out.push({ from, to: i });
       from = i + 1;
@@ -56,7 +56,7 @@ export class KalemVoice {
         this.data = new Uint8Array(this.analyser.fftSize);
         source.connect(this.analyser).connect(this.ctx.destination);
       } catch {
-        // Without an analyser the voice still plays; the fins follow the word timings instead.
+        // fall back to word timings if web audio analyser fails
         this.analyser = null;
       }
     }
@@ -80,7 +80,7 @@ export class KalemVoice {
     return this.audio?.currentTime ?? 0;
   }
 
-  /** Smoothed loudness, 0..1. */
+  // smoothed loudness 0..1
   loudness(dt: number): number {
     let goal = 0;
     if (this.line && this.audio && !this.audio.paused) {

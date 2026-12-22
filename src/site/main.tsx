@@ -4,7 +4,7 @@ import './site.css';
 import { Site } from './Site.tsx';
 import { startMonitoring } from '../monitor.ts';
 
-// Headlines are measured and split into letters, so the display face has to be there first.
+// wait for webfonts before mounting so splittext measurements are accurate
 const faces = Promise.all([
   document.fonts.load('500 80px "Stack Sans Headline Variable"'),
   document.fonts.load('400 17px "Stack Sans Text Variable"'),

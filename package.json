@@ -2,7 +2,7 @@
   "name": "ebru-website",
   "private": true,
   "version": "0.1.0",
-  "description": "ebru: the website. Group work, in full color.",
+  "description": "ebru main site and live browser demos (ebru.ink)",
   "type": "module",
   "scripts": {
     "dev": "vite",
