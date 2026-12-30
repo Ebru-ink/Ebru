@@ -10,8 +10,8 @@ const WORDS = {
   en: {
     switch: 'العربية',
     eyebrow: 'Early access',
-    title: 'ebru opens by invitation, for now.',
-    lead: 'Tell us about your team. We invite teams a few at a time, as ebru grows.',
+    title: 'Request early access for your team.',
+    lead: 'Tell us about your team and we will set up access as we onboard new cohorts.',
     stepsTitle: 'What happens next',
     steps: ['You send this form. It takes a minute.', 'A person on the team reads it, not a script.', 'Your invitation arrives by email. You sign in with the same address.'],
     teammate: 'Already have a teammate on ebru?',
@@ -44,8 +44,8 @@ const WORDS = {
   ar: {
     switch: 'English',
     eyebrow: 'وصول مبكر',
-    title: 'الدخول إلى ebru بالدعوة حاليًا.',
-    lead: 'أخبرنا عن فريقك. ندعو الفرق على دفعات كلما كبر ebru.',
+    title: 'اطلب الوصول المبكر لفريقك.',
+    lead: 'أخبرنا عن فريقك وسنجهّز لكم الوصول مع انضمام الفرق الجديدة.',
     stepsTitle: 'ماذا يحدث بعد ذلك',
     steps: ['ترسل هذا النموذج. يستغرق دقيقة.', 'يقرؤه شخص من الفريق، لا برنامج.', 'تصلك الدعوة على بريدك، وتدخل بالعنوان نفسه.'],
     teammate: 'لديك زميل على ebru بالفعل؟',

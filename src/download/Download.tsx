@@ -21,8 +21,6 @@ const WORDS = {
     mine: 'This device',
     soon: 'Coming soon',
     beta: 'Beta',
-    invite: 'ebru opens by invitation for now.',
-    ask: 'No invitation yet? Ask to try ebru',
     names: { android: 'Android', ios: 'iPhone & iPad', mac: 'Mac', windows: 'Windows', web: 'Web' },
     ready: {
       android: 'ebru for Android is currently in testing on Google Play. Join the test to install it and receive updates through Google Play.',
@@ -49,8 +47,6 @@ const WORDS = {
     mine: 'هذا الجهاز',
     soon: 'قريبًا',
     beta: 'بيتا',
-    invite: 'الدخول إلى ebru بالدعوة حاليًا.',
-    ask: 'لا توجد دعوة بعد؟ اطلب الدخول',
     names: { android: 'أندرويد', ios: 'آيفون وآيباد', mac: 'ماك', windows: 'ويندوز', web: 'الويب' },
     ready: {
       android: 'نسخة ebru لأندرويد في مرحلة الاختبار حاليًا على Google Play. انضم إلى الاختبار لتثبيتها وتلقّي التحديثات من المتجر.',
@@ -177,9 +173,6 @@ export function Download() {
         </div>
         <Devices />
         <ol className="dl-rows">{order.map(row)}</ol>
-        <p className="dl-invite">
-          {w.invite} <a href={`${LINKS.site}request-access`}>{w.ask}</a>
-        </p>
       </div>
     </main>
   );
